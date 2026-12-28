@@ -15,7 +15,8 @@ button[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
 button:focus-visible,select:focus-visible{outline:3px solid #2467ff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:max(20px,calc(50vw - 620px))}
 header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lang{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#1d123366,#f4efff66);border-radius:10px;min-height:44px;padding:4px 8px;flex:none;cursor:pointer}.ttl{margin-right:auto}.ttl p{font-size:15px;line-height:1.4}
-#kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:12px 12px 0;background:var(--stage)}
+#kinds{padding:14px 20px 0;background:var(--stage)}.kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:0 auto}.kind button{min-height:52px;font-size:18px;font-weight:700;background:light-dark(#ffffff70,#0000003d);color:light-dark(#1d1233,#fff)}.kind button[aria-pressed=true]{background:#fff;color:#1d1233;border-color:#1d1233}
+.bar{display:flex;align-items:center;justify-content:center;gap:4px 18px;max-width:620px;margin:0 auto;font-weight:600}.bar.sub{justify-content:space-between}.bar div{display:flex;gap:4px}.bar button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 10px;color:inherit;font-weight:400}.bar button[aria-pressed=true]{background:none;border-color:currentColor;font-weight:700}
 #opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:12px 12px 0;background:var(--stage)}
 .seg{display:flex;padding:3px;border-radius:14px;background:light-dark(#ffffff70,#0000003d)}.seg button{background:none;color:light-dark(#1d1233,#fff);border-radius:11px;padding:4px 16px}.seg button[aria-pressed=true]{background:#fff;color:#1d1233;border-color:#1d1233;font-weight:700}
 #steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -42,8 +43,8 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 .pn .sw{width:22px;height:22px}.pn .sw svg{width:17px;height:17px}
 #lib{padding-block:16px 40px}#nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
 #nets button,#nets button[aria-pressed=true]{padding:10px;height:92px;background:var(--stage)}#nets button[aria-pressed=true]{border-width:4px}#nets svg{width:100%;height:100%}
-#quiz{padding-block:16px 40px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center}#quiz>p{font-weight:600}#quiz>svg{overflow:visible;display:block;width:100%;height:clamp(200px,38vh,340px);margin:14px 0}
-#quiz .say{min-height:5.2em;max-width:34em;margin:0 auto;font-weight:400}#quiz .say b{display:block;font-size:20px}.ask{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}.ask button{min-width:150px;min-height:56px;font-size:19px;font-weight:700;background:#fff;color:#1d1233;border-color:#1d1233}.ask .main{background:var(--go)}
+#quiz{padding-block:10px 40px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center}#quiz>p{font-weight:600}#quiz>svg{overflow:visible;display:block;width:100%;height:clamp(200px,38vh,340px);margin:14px 0}
+#quiz .say{min-height:5.2em;max-width:34em;margin:0 auto;font-weight:400}#quiz .say:empty{min-height:0}#quiz .say b{display:block;font-size:20px}.ask{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}.ask button{min-width:150px;min-height:56px;font-size:19px;font-weight:700;background:#fff;color:#1d1233;border-color:#1d1233}.ask .main{background:var(--go)}
 #quiz>svg.cube{height:clamp(140px,25vh,220px);margin:8px 0 14px}.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:760px;margin:0 auto 12px}.picks button{padding:10px;border:3px solid transparent;background:light-dark(#ffffff70,#0000003d)}.picks svg{display:block;width:100%;height:clamp(84px,17vh,150px)}.picks button.yes{border-color:var(--go);background:#fff}.picks button:disabled{opacity:1}.picks button.no{opacity:.75}#quiz .two .say{min-height:4.4em}
 #quiz .cards{text-align:left}#quiz .card{background:light-dark(#ffffff52,#0000002e)}
 #rules{padding-block:4px 48px}#rules h2{margin-top:36px}#rules h2:first-child{margin-top:0}#rules h3{font-size:17px;line-height:1.5;margin:18px 0 8px}#rules h2+p{margin-top:8px}
@@ -51,7 +52,7 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 .card{margin:0;display:flex;flex-direction:column;border:0;border-radius:14px;padding:14px 12px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center;line-height:1.4}
 .card svg{width:100%;height:112px}.card figcaption{margin-top:10px;font-weight:600}.card small{display:block;font-size:15px;font-weight:400}
 @media(max-width:680px){header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ask .main,#quiz .say{scroll-margin-bottom:12px}#quiz>svg{height:clamp(170px,30vh,260px);margin:8px 0}#quiz>svg.cube{height:clamp(110px,18vh,170px);margin:4px 0 10px}.picks{gap:8px}.picks button{padding:6px}.picks svg{height:clamp(84px,13vh,120px)}.ask button{flex:1;min-width:0;padding-inline:8px}h1{font-size:21px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
-#opts,#kinds{gap:8px;padding-inline:8px}.seg button{font-size:15px;padding:4px 8px}
+#opts{gap:8px;padding-inline:8px}#kinds{padding-inline:16px}.seg button{font-size:15px;padding:4px 8px}
 #stage{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr))}#stage.odd .net{grid-column:span 2}.vw,#flat{height:23vh;min-height:150px}#stage.fold{grid-template-columns:minmax(0,1fr)}#stage.fold .vw,#stage.fold #flat{height:27vh;min-height:170px}.nav button{flex:1;min-width:0}}
 </style></head><body>
 <header><div class="ttl"><h1 data-t="空间推理：展开与折叠"></h1><p data-t="正方体和长方体的展开图"></p></div>
@@ -62,7 +63,7 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 <div class="seg" role="group" data-a="图案"><button id="col" data-t="六种颜色"></button><button id="bw" data-t="黑白图案"></button></div></div>
 <div id="stage"></div>
 <section id="rules" hidden></section>
-<div id="kinds" hidden><div class="seg" role="group" data-a="题型"><button data-k="1" data-t="能折成吗？"></button><button data-k="2" data-t="是哪一张？"></button></div><div class="seg" id="solid" role="group" data-a="形状"><button data-z="0" data-t="正方体"></button><button data-z="1" data-t="长方体"></button></div></div>
+<div id="kinds" hidden><div class="kind" role="group" data-a="题型"><button data-k="1" data-t="能折成吗？"></button><button data-k="2" data-t="是哪一张？"></button></div></div>
 <section id="quiz" hidden></section>
 <section id="panel"><p id="msg" aria-live="polite"></p><div class="nav"><button id="prev" data-t="上一步"></button><button id="next"></button><button id="home" data-t="图转回原来的角度"></button></div><div id="more" class="chips"></div></section>
 <section id="lib"><h2 data-t="换一张展开图"></h2><div id="nets"></div></section>
@@ -404,9 +405,9 @@ const marked=q=>q.c?(b=>grid(b.c,q.ok?q.m:{},q.x||[],b.e))(spinBox(q)):q.ok?grid
 const reveal=()=>{const b=document.querySelector('#quiz .main');b?.focus({preventScroll:true});(b||document.querySelector('#quiz .say'))?.scrollIntoView({block:'nearest'})};
 function answer(a){const Z=round(),q=Z.list[Z.at];if(!q||Z.ans!==null)return;Z.ans=a;if(!q.again){if(a===q.ok)Z.right++;else{Z.miss.push(q);Z.list.push({...q,again:true,k:(q.k+1+Math.floor(Math.random()*7))%8})}}quiz();reveal()}
 function quiz(){if(!round())newRound();const Z=round(),q=Z.list[Z.at];
- if(!q){$('quiz').innerHTML=`<p>${_('做完了！{m} 张图，第一次就答对 {n} 张。',{m:5,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${marked(q)}<figcaption>${_(q.ok?'可以':'不可以')}</figcaption></figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
+ if(!q){$('quiz').innerHTML=`${bar('')}<p style="margin-top:14px">${_('做完了！{m} 张图，第一次就答对 {n} 张。',{m:5,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${marked(q)}<figcaption>${_(q.ok?'可以':'不可以')}</figcaption></figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
  const done=Z.ans!==null,good=Z.ans===q.ok;
- $('quiz').innerHTML=`<p>${_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length})}</p>${done?marked(q):plain(q)}<div class="say" aria-live="polite">${done?`<b>${_(q.c?(good?(q.ok?'对了，能折成长方体。':'对了，折不成长方体。'):q.ok?'不对，它能折成长方体。':'不对，它折不成长方体。'):good?(q.ok?'对了，可以折成。':'对了，折不成。'):q.ok?'不对，它可以折成。':'不对，它折不成。')}</b>${_(q.c?q.t:q.ok?'数字相同的是对立面，每个面正好有 1 个。':reason(shape(q)).t)}${good||q.again?'':'<br>'+_('同样的图，等一下换个方向再练一次。')}`:''}</div>
+ $('quiz').innerHTML=`${bar(_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length}))}${done?marked(q):plain(q)}<div class="say" aria-live="polite">${done?`<b>${_(q.c?(good?(q.ok?'对了，能折成长方体。':'对了，折不成长方体。'):q.ok?'不对，它能折成长方体。':'不对，它折不成长方体。'):good?(q.ok?'对了，可以折成。':'对了，折不成。'):q.ok?'不对，它可以折成。':'不对，它折不成。')}</b>${_(q.c?q.t:q.ok?'数字相同的是对立面，每个面正好有 1 个。':reason(shape(q)).t)}${good||q.again?'':'<br>'+_('同样的图，等一下换个方向再练一次。')}`:''}</div>
 <div class="ask">${done?`${q.ok?`<button data-q="fold">${_('看它怎么折')}</button>`:''}<button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button>`:`<button data-q="yes">${_('可以')}</button><button data-q="no">${_('不可以')}</button>`}</div>`}
 // "which net?": colours are on the outside and the net folds backwards, as in tests. The wrong nets put two of the three visible colours opposite each other.
 const cn=c=>_(COL[c][0]+'色'),det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
@@ -425,10 +426,12 @@ function choose(n){const Z=S.which,q=Z.list[Z.at];if(!q||Z.tried.includes(n)||Z.
 function quiz2(){if(!S.which)newWhich();const Z=S.which,q=Z.list[Z.at];
  if(!q){$('quiz').innerHTML=`<p>${_('做完了！{m} 题，第一次就答对 {n} 题。',{m:Z.list.length,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${cube(q)}<div style="height:12px"></div>${colours(q,q.opts.find(o=>!o.bad),1)}</figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
  const last=q.opts[Z.tried[Z.tried.length-1]],done=last&&!last.bad,L=q.v.map(cn).join(S.lang==='zh'?'、':', ');
- $('quiz').innerHTML=`<p>${_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length})}</p>${cube(q)}<div class="picks">${q.opts.map((o,n)=>{const t=Z.tried.includes(n);return`<button data-w="${n}" class="${t?o.bad?'no':'yes':''}" ${t||done?'disabled':''} aria-label="${_('展开图 {n}',{n:n+1})}">${colours(q,o,t)}</button>`}).join('')}</div>
+ $('quiz').innerHTML=`${bar(_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length}))}${cube(q)}<div class="picks">${q.opts.map((o,n)=>{const t=Z.tried.includes(n);return`<button data-w="${n}" class="${t?o.bad?'no':'yes':''}" ${t||done?'disabled':''} aria-label="${_('展开图 {n}',{n:n+1})}">${colours(q,o,t)}</button>`}).join('')}</div>
 <div class="two"><div class="say" aria-live="polite">${done?`<b>${_('对了！')}</b>${_('{l}的数字都不同，互相是邻居，所以能同时看到。',{l:L})}`:last?_('{a}和{b}在这张图里是对立面，不可能同时看到。再选一次。',{a:cn(last.bad[0]),b:cn(last.bad[1])}):''}</div></div>
 ${done?`<div class="ask"><button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button></div>`:''}`}
-const practise=()=>{for(const b of document.querySelectorAll('#kinds button'))b.setAttribute('aria-pressed',b.dataset.k?+b.dataset.k===S.kind:!!+b.dataset.z===S.qbox);$('solid').hidden=S.kind===2;S.kind===2?quiz2():quiz()};
+// top line of a question: cube or box (a branch of "does it fold?") and the progress
+const bar=t=>`<div class="bar${S.kind===1?' sub':''}">${S.kind===1?`<div role="group" aria-label="${_('形状')}">${['正方体','长方体'].map((n,z)=>`<button data-z="${z}" aria-pressed="${!!z===S.qbox}">${_(n)}</button>`).join('')}</div>`:''}${t?`<span>${t}</span>`:''}</div>`;
+const practise=()=>{for(const b of document.querySelectorAll('#kinds button'))b.setAttribute('aria-pressed',+b.dataset.k===S.kind);S.kind===2?quiz2():quiz()};
 function quizTap(a){if(S.kind===2){const Z=S.which;if(a==='round')newWhich();else{Z.at++;Z.tried=[]}return quiz2()}
  const Z=round();if(a==='yes'||a==='no')return answer(a==='yes');
  if(a==='fold'){const q=Z.list[Z.at];S.box=!!q.c;load(q.i,q.dim?.map(v=>v*85));S.msg=_('这是同一种图，方向可能不同。')+'<br>'+$('msg').innerHTML;all();return $('steps').scrollIntoView({block:'start'})}
@@ -447,7 +450,7 @@ function prev(){clear();if(S.step===2)S.step=1;else{S.n--;S.found=S.found.filter
 $('lang').addEventListener('change',e=>{S.lang=e.target.value;S.msg='';try{localStorage.setItem('lang',S.lang)}catch{}nets();all()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f)tap(+e.target.dataset.f)});
 document.addEventListener('click',e=>{const c=e.target.closest('#flat [data-f]');if(c)return tap(+c.dataset.f);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}if(d.z){S.qbox=d.z==='1';return all()}
+ if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}if(d.z){S.qbox=d.z==='1';all();return document.querySelector(`[data-z="${d.z}"]`).focus({preventScroll:true})}
  if(d.f)tap(+d.f);else if(d.s)go(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);$('steps').scrollIntoView({block:'start'})}
  else if(b.id==='next')next();else if(b.id==='prev')prev();
  else if(b.id==='home'){U=[];stage()}
