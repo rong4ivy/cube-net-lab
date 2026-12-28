@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>空间推理：展开与折叠</title>
-<meta name="claude:search" content="An interactive cube net trainer in Chinese, English and German for children and anyone who finds spatial reasoning hard. The learner first finds which face will be opposite the next one, then folds that one up, from left to right around a fixed floor with the lid last. Then they compare four quarter turns of the solid with the net. A rules page shows how straight, Z and L shapes reveal opposite faces, which nets fold and which common shapes do not, and a practice page asks whether a shape folds, drawing on all 35 shapes made of six squares, and what else to check for boxes: equal opposite faces and matching edges. All 11 cube nets, cubes or boxes, six colours or black-and-white symbols, on a violet comic-strip stage.">
+<meta name="claude:search" content="An interactive cube net trainer in Chinese, English and German for children and anyone who finds spatial reasoning hard. The learner first finds which face will be opposite the next one, then folds that one up, from left to right around a fixed floor with the lid last. Then they compare four quarter turns of the solid with the net. A rules page shows how straight, Z and L shapes reveal opposite faces, which nets fold and which common shapes do not, and a practice page asks whether a shape folds, drawing on all 35 shapes made of six squares, or which of three coloured nets makes a given cube, and what else to check for boxes: equal opposite faces and matching edges. All 11 cube nets, cubes or boxes, six colours or black-and-white symbols, on a violet comic-strip stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1430);--ink:light-dark(#1d1233,#f4efff);--stage:light-dark(#c4b2ff,#7460c4);--soft:light-dark(#efe9ff,#33274f);--go:#ffd21f;--line:#1d1233}
@@ -15,6 +15,7 @@ button[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
 button:focus-visible,select:focus-visible{outline:3px solid #2467ff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:max(20px,calc(50vw - 620px))}
 header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lang{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#1d123366,#f4efff66);border-radius:10px;min-height:44px;padding:4px 8px;flex:none;cursor:pointer}.ttl{margin-right:auto}.ttl p{font-size:15px;line-height:1.4}
+#kinds{display:flex;justify-content:center;padding:12px 12px 0;background:var(--stage)}
 #opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:12px 12px 0;background:var(--stage)}
 .seg{display:flex;padding:3px;border-radius:14px;background:light-dark(#ffffff70,#0000003d)}.seg button{background:none;color:light-dark(#1d1233,#fff);border-radius:11px;padding:4px 16px}.seg button[aria-pressed=true]{background:#fff;color:#1d1233;border-color:#1d1233;font-weight:700}
 #steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -43,12 +44,13 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 #nets button,#nets button[aria-pressed=true]{padding:10px;height:92px;background:var(--stage)}#nets button[aria-pressed=true]{border-width:4px}#nets svg{width:100%;height:100%}
 #quiz{padding-block:16px 40px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center}#quiz>p{font-weight:600}#quiz>svg{display:block;width:100%;height:clamp(200px,38vh,340px);margin:14px 0}
 #quiz .say{min-height:5.2em;max-width:34em;margin:0 auto;font-weight:400}#quiz .say b{display:block;font-size:20px}.ask{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}.ask button{min-width:150px;min-height:56px;font-size:19px;font-weight:700;background:#fff;color:#1d1233;border-color:#1d1233}.ask .main{background:var(--go)}
+#quiz>svg.cube{height:clamp(140px,25vh,220px);margin:8px 0 14px}.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:760px;margin:0 auto 12px}.picks button{padding:10px;border:3px solid transparent;background:light-dark(#ffffff70,#0000003d)}.picks svg{display:block;width:100%;height:clamp(84px,17vh,150px)}.picks button.yes{border-color:var(--go);background:#fff}.picks button:disabled{opacity:1}.picks button.no{opacity:.75}#quiz .two .say{min-height:4.4em}
 #quiz .cards{text-align:left}#quiz .card{background:light-dark(#ffffff52,#0000002e)}
 #rules{padding-block:4px 48px}#rules h2{margin-top:36px}#rules h2:first-child{margin-top:0}#rules h3{font-size:17px;line-height:1.5;margin:18px 0 8px}#rules h2+p{margin-top:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
 .card{margin:0;display:flex;flex-direction:column;border:0;border-radius:14px;padding:14px 12px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center;line-height:1.4}
 .card svg{width:100%;height:112px}.card figcaption{margin-top:10px;font-weight:600}.card small{display:block;font-size:15px;font-weight:400}
-@media(max-width:680px){header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ask button{flex:1;min-width:0;padding-inline:8px}h1{font-size:21px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
+@media(max-width:680px){header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ask .main,#quiz .say{scroll-margin-bottom:12px}#quiz>svg{height:clamp(170px,30vh,260px);margin:8px 0}#quiz>svg.cube{height:clamp(110px,18vh,170px);margin:4px 0 10px}.picks{gap:8px}.picks button{padding:6px}.picks svg{height:clamp(84px,13vh,120px)}.ask button{flex:1;min-width:0;padding-inline:8px}h1{font-size:21px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
 #opts{gap:8px;padding-inline:8px}.seg button{font-size:15px;padding:4px 8px}
 #stage{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr))}#stage.odd .net{grid-column:span 2}.vw,#flat{height:23vh;min-height:150px}#stage.fold{grid-template-columns:minmax(0,1fr)}#stage.fold .vw,#stage.fold #flat{height:27vh;min-height:170px}.nav button{flex:1;min-width:0}}
 </style></head><body>
@@ -60,13 +62,23 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 <div class="seg" role="group" data-a="图案"><button id="col" data-t="六种颜色"></button><button id="bw" data-t="黑白图案"></button></div></div>
 <div id="stage"></div>
 <section id="rules" hidden></section>
+<div id="kinds" hidden><div class="seg" role="group" data-a="题型"><button data-k="1" data-t="能折成吗？"></button><button data-k="2" data-t="是哪一张？"></button></div></div>
 <section id="quiz" hidden></section>
 <section id="panel"><p id="msg" aria-live="polite"></p><div class="nav"><button id="prev" data-t="上一步"></button><button id="next"></button><button id="home" data-t="图转回原来的角度"></button></div><div id="more" class="chips"></div></section>
 <section id="lib"><h2 data-t="换一张展开图"></h2><div id="nets"></div></section>
 <script>{
 const $=i=>document.getElementById(i);
 // words: Chinese text -> [English, German]; {a} marks a slot
-const TXT={"折一折":["Fold", "Falten"],
+const TXT={"能折成吗？":["Does it fold?", "Geht das?"],
+"是哪一张？":["Which net?", "Welches Netz?"],
+"题型":["Question type", "Aufgabentyp"],
+"哪张展开图能折成这个正方体？看得见的三个面，不能有对立面。":["Which net makes this cube? The three faces you see can’t be opposite each other.", "Welches Netz ergibt diesen Würfel? Die drei sichtbaren Flächen dürfen sich nicht gegenüberliegen."],
+"{a}和{b}在这张图里是对立面，不可能同时看到。再选一次。":["In this net, {a} and {b} are opposite faces. You can never see both at once. Choose again.", "In diesem Netz sind {a} und {b} Gegenflächen. Man sieht sie nie gleichzeitig. Wähle noch einmal."],
+"对了！":["Right!", "Richtig!"],
+"{l}的数字都不同，互相是邻居，所以能同时看到。":["{l} have different numbers. They are neighbours, so you can see them together.", "{l} haben verschiedene Zahlen. Sie sind Nachbarn, also sieht man sie gleichzeitig."],
+"正方体：上面{a}，左边{b}，右边{c}":["Cube: {a} on top, {b} on the left, {c} on the right", "Würfel: oben {a}, links {b}, rechts {c}"],
+"做完了！{m} 题，第一次就答对 {n} 题。":["Done! {m} questions, {n} right the first time.", "Fertig! {m} Aufgaben, davon {n} gleich richtig."],
+"折一折":["Fold", "Falten"],
 "找规律":["Rules", "Regeln"],
 "练一练":["Practise", "Üben"],
 "能折成正方体吗？每个面都要正好有 1 个对立面。":["Does it fold into a cube? Every face needs exactly 1 opposite face.", "Wird daraus ein Würfel? Jede Fläche braucht genau 1 Gegenfläche."],
@@ -188,7 +200,7 @@ const TXT={"折一折":["Fold", "Falten"],
 "折长方体展开图 {n}":["Fold box net {n}","Quadernetz {n} falten"]};
 const LANG={zh:'zh-CN',en:'en',de:'de'};
 const _=(k,v={})=>{const t=S.lang==='zh'?k:TXT[k]?.[S.lang==='en'?0:1]??k,x=t.replace(/\{(\w)\}/g,(m,c)=>v[c]);return/^\{|\. \{/.test(t)?x[0].toUpperCase()+x.slice(1):x};
-const pick=()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch{}l=(l||navigator.language||'en').slice(0,2).toLowerCase();return LANG[l]?l:'en'};
+const guess=()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch{}l=(l||navigator.language||'en').slice(0,2).toLowerCase();return LANG[l]?l:'en'};
 function speak(){document.documentElement.lang=LANG[S.lang];document.title=_('空间推理：展开与折叠');for(const e of document.querySelectorAll('[data-t]'))e.textContent=_(e.dataset.t);for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',_(e.dataset.a));$('lang').value=S.lang}
 // ---------- geometry: q=[x,y,z,w], CSS axes (y down, z to viewer)
 const D={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]},CW=['U','R','D','L'];
@@ -230,7 +242,7 @@ const st=(s)=>`<svg viewBox="0 0 24 24" fill="#111" aria-hidden="true">${s}</svg
 const SYM=[['圆形',st('<circle cx="12" cy="12" r="9"/>')],['三角',st('<path d="M12 2 23 21H1z"/>')],['星星',st('<path d="m12 1 3.2 7.2 7.8.8-5.900 5.200 1.700 7.700L12 18l-6.800 3.900 1.700-7.700L1 9l7.800-.8z"/>')],['爱心',st('<path d="M12 22C4 16 1 12 1 8a5.700 5.700 0 0 1 11-2 5.700 5.700 0 0 1 11 2c0 4-3 8-11 14z"/>')],['十字',st('<path d="M8 1h8v7h7v8h-7v7H8v-7H1V8h7z"/>')],['月亮',st('<path d="M15 1a11 11 0 1 0 8 15A10 10 0 0 1 15 1z"/>')]];
 
 const I=[0,0,0,1];
-const S={lang:'zh',net:0,box:false,bw:false,step:1,found:[],n:0,anchor:0,k:0,msg:''};
+const S={lang:'zh',kind:1,net:0,box:false,bw:false,step:1,found:[],n:0,anchor:0,k:0,msg:''};
 const nm=f=>_(S.bw?SYM[f][0]:COL[f][0]+'色'),list=a=>a.map(nm).join(S.lang==='zh'?'、':', ');
 const sw=f=>S.bw?`<span class="sw" style="background:#fff">${SYM[f][1]}</span>`:`<span class="sw" style="background:${COL[f][1]}"></span>`;
 const chip=f=>`<span class="c">${sw(f)}${nm(f)}</span>`,btn=(f,on)=>`<button class="c" data-f="${f}" aria-pressed="${!!on}">${sw(f)}${nm(f)}</button>`;
@@ -292,7 +304,7 @@ function words(){const s=S.step,box=S.box;let h='',m=S.msg,nx='';
   h=_(box?'{a}一直在最上面（黑点），长方体每次向右转 90°。':'{a}一直在最上面（黑点），正方体每次向右转 90°。',{a:nm(S.anchor)});
   m=_('转一圈看到四个邻居：{l}。唯一看不到的{b}在最下面，就是{a}的对立面。点平面图上别的面，可以换它在最上面。',{l:list([2,3,0,1].map(i=>r[i])),a:nm(S.anchor),b:nm(F.opp)})+'<br>'+_('注意：这里的纸两面都有颜色。考试题通常只有外面有颜色，要往背面折，左右会和这里相反。');nx=_('换一张展开图')}
  if(s===3)h=_('数字相同的两个面，是对立面。');
- if(s===4)h=_('能折成正方体吗？每个面都要正好有 1 个对立面。');
+ if(s===4)h=_(S.kind===2?'哪张展开图能折成这个正方体？看得见的三个面，不能有对立面。':'能折成正方体吗？每个面都要正好有 1 个对立面。');
  $('hint').innerHTML=`<b>${_('提示')}</b>`+h;$('msg').innerHTML=m;$('msg').hidden=!m;$('next').textContent=nx;$('prev').disabled=s===1&&!S.n;
  $('steps').innerHTML=NAMES.map((n,i)=>`<button data-s="${i+1}" ${s===i+1?'aria-current="step"':''}><i>${MARK[i]}</i><b>${_(n)}</b></button>`).join('');
  for(const[i,v]of[['cube',!S.box],['box',S.box],['col',!S.bw],['bw',S.bw]])$(i).setAttribute('aria-pressed',v)}
@@ -352,16 +364,39 @@ function reason(c){const at=(x,y)=>c.findIndex(p=>p[0]===x&&p[1]===y);
 const deck={ok:[],no:[]},deal=ok=>{const d=ok?deck.ok:deck.no;if(!d.length)d.push(...shuffle([...(ok?NETS:NOFOLD).keys()]));return{ok,i:d.pop(),k:Math.floor(Math.random()*8)}};
 const newRound=()=>{S.quiz={list:shuffle([true,true,false,false,Math.random()<.5].map(deal)),at:0,ans:null,right:0,miss:[]}};
 const marked=q=>q.ok?grid(shape(q),goodNet(q.i).m):grid(shape(q),{},reason(shape(q)).x);
-function answer(a){const Z=S.quiz,q=Z.list[Z.at];if(!q||Z.ans!==null)return;Z.ans=a;if(!q.again){if(a===q.ok)Z.right++;else{Z.miss.push(q);Z.list.push({...q,again:true,k:(q.k+1+Math.floor(Math.random()*7))%8})}}quiz();document.querySelector('#quiz .main')?.focus({preventScroll:true})}
+const reveal=()=>{const b=document.querySelector('#quiz .main');b?.focus({preventScroll:true});(b||document.querySelector('#quiz .say'))?.scrollIntoView({block:'nearest'})};
+function answer(a){const Z=S.quiz,q=Z.list[Z.at];if(!q||Z.ans!==null)return;Z.ans=a;if(!q.again){if(a===q.ok)Z.right++;else{Z.miss.push(q);Z.list.push({...q,again:true,k:(q.k+1+Math.floor(Math.random()*7))%8})}}quiz();reveal()}
 function quiz(){if(!S.quiz)newRound();const Z=S.quiz,q=Z.list[Z.at];
  if(!q){$('quiz').innerHTML=`<p>${_('做完了！{m} 张图，第一次就答对 {n} 张。',{m:5,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${marked(q)}<figcaption>${_(q.ok?'可以':'不可以')}</figcaption></figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
  const done=Z.ans!==null,good=Z.ans===q.ok;
  $('quiz').innerHTML=`<p>${_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length})}</p>${done?marked(q):grid(shape(q))}<div class="say" aria-live="polite">${done?`<b>${_(good?(q.ok?'对了，可以折成。':'对了，折不成。'):q.ok?'不对，它可以折成。':'不对，它折不成。')}</b>${_(q.ok?'数字相同的是对立面，每个面正好有 1 个。':reason(shape(q)).t)}${good||q.again?'':'<br>'+_('同样的图，等一下换个方向再练一次。')}`:''}</div>
 <div class="ask">${done?`${q.ok?`<button data-q="fold">${_('看它怎么折')}</button>`:''}<button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button>`:`<button data-q="yes">${_('可以')}</button><button data-q="no">${_('不可以')}</button>`}</div>`}
-function quizTap(a){const Z=S.quiz;if(a==='yes'||a==='no')return answer(a==='yes');
+// "which net?": colours are on the outside and the net folds backwards, as in tests. The wrong nets put two of the three visible colours opposite each other.
+const cn=c=>_(COL[c][0]+'色'),det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+const facing=c=>build(c,[100,100,100],0).F.map(f=>rot(f.Q,[0,0,1]).map(v=>Math.round(v)+0));
+// corners [top, left, right] as seen from outside the folded cube (y points down)
+const corners=c=>{const N=facing(c),a=[];for(let t=0;t<6;t++)for(let l=0;l<6;l++)for(let q=0;q<6;q++)if(det(N[l],N[q],N[t])===-1)a.push([t,l,q]);return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function which(i){const k=Math.floor(Math.random()*8),c=spin(goodNet(i).c,k),m=goodNet(i).m,p=shuffle([0,1,2,3,4,5]),v=pick(corners(c)).map(f=>p[f]);
+ const wrong=([a,b])=>{for(;;){const w=shuffle([0,1,2,3,4,5]),bad=[a,b];if(m[w.indexOf(a)]===m[w.indexOf(b)])return{p:w,bad}}};
+ const[x,y]=shuffle([[v[0],v[1]],[v[0],v[2]],[v[1],v[2]]]);return{i,c,m,v,opts:shuffle([{p},{...wrong(x)},{...wrong(y)}])}}
+const newWhich=()=>{S.which={list:[...shuffle([0,1,2,3,4,5]).slice(0,2),...shuffle([6,7,8]).slice(0,2),pick([9,10])].map(which),at:0,tried:[],right:0,miss:[]}};
+const colours=(q,o,show)=>{const n=q.c,W=Math.max(...n.map(c=>c[0]))+1,H=Math.max(...n.map(c=>c[1]))+1;return`<svg viewBox="-.06 -.06 ${W+.12} ${H+.12}" aria-hidden="true">${n.map(([x,y],f)=>{const X=x+.5,Y=y+.5,t=show&&(o.bad?o.bad.includes(o.p[f])&&'x':q.m[f]);
+ return`<rect x="${x}" y="${y}" width="1" height="1" fill="${COL[o.p[f]][1]}" stroke="#1d1233" stroke-width=".07"/>${t?`<circle cx="${X}" cy="${Y}" r=".34" fill="#fff" stroke="#1d1233" stroke-width=".05"/>${t==='x'?`<path d="M${X-.14} ${Y-.14}l.28 .28m0-.28l-.28 .28" stroke="#d3200f" stroke-width=".11" stroke-linecap="round"/>`:`<text x="${X}" y="${Y+.18}" text-anchor="middle" font-size=".5" font-weight="800" fill="#1d1233">${t}</text>`}`:''}`}).join('')}</svg>`};
+const cube=q=>`<svg class="cube" viewBox="-1 -1.12 2 2.24" role="img" aria-label="${_('正方体：上面{a}，左边{b}，右边{c}',{a:cn(q.v[0]),b:cn(q.v[1]),c:cn(q.v[2])})}">${['0,-1 .87,-.5 0,0 -.87,-.5','-.87,-.5 0,0 0,1 -.87,.5','.87,-.5 0,0 0,1 .87,.5'].map((d,j)=>`<polygon points="${d}" fill="${COL[q.v[j]][1]}" stroke="#1d1233" stroke-width=".045" stroke-linejoin="round"/>`).join('')}</svg>`;
+function choose(n){const Z=S.which,q=Z.list[Z.at];if(!q||Z.tried.includes(n)||Z.tried.some(t=>!q.opts[t].bad))return;if(!Z.tried.length){if(q.opts[n].bad)Z.miss.push(q);else Z.right++}Z.tried.push(n);quiz2();reveal()}
+function quiz2(){if(!S.which)newWhich();const Z=S.which,q=Z.list[Z.at];
+ if(!q){$('quiz').innerHTML=`<p>${_('做完了！{m} 题，第一次就答对 {n} 题。',{m:Z.list.length,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${cube(q)}<div style="height:12px"></div>${colours(q,q.opts.find(o=>!o.bad),1)}</figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
+ const last=q.opts[Z.tried[Z.tried.length-1]],done=last&&!last.bad,L=q.v.map(cn).join(S.lang==='zh'?'、':', ');
+ $('quiz').innerHTML=`<p>${_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length})}</p>${cube(q)}<div class="picks">${q.opts.map((o,n)=>{const t=Z.tried.includes(n);return`<button data-w="${n}" class="${t?o.bad?'no':'yes':''}" ${t||done?'disabled':''} aria-label="${_('展开图 {n}',{n:n+1})}">${colours(q,o,t)}</button>`}).join('')}</div>
+<div class="two"><div class="say" aria-live="polite">${done?`<b>${_('对了！')}</b>${_('{l}的数字都不同，互相是邻居，所以能同时看到。',{l:L})}`:last?_('{a}和{b}在这张图里是对立面，不可能同时看到。再选一次。',{a:cn(last.bad[0]),b:cn(last.bad[1])}):''}</div></div>
+${done?`<div class="ask"><button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button></div>`:''}`}
+const practise=()=>{for(const b of document.querySelectorAll('#kinds button'))b.setAttribute('aria-pressed',+b.dataset.k===S.kind);S.kind===2?quiz2():quiz()};
+function quizTap(a){if(S.kind===2){const Z=S.which;if(a==='round')newWhich();else{Z.at++;Z.tried=[]}return quiz2()}
+ const Z=S.quiz;if(a==='yes'||a==='no')return answer(a==='yes');
  if(a==='fold'){S.box=false;load(Z.list[Z.at].i);S.msg=_('这是同一种图，方向可能不同。')+'<br>'+$('msg').innerHTML;all();return $('steps').scrollIntoView({block:'start'})}
  if(a==='round')newRound();else{Z.at++;Z.ans=null}quiz()}
-function all(){const R=S.step>2;speak();words();for(const i of['stage','panel','lib'])$(i).hidden=R;$('rules').hidden=S.step!==3;$('quiz').hidden=S.step!==4;$('opts').hidden=R;if(S.step===3)rules();else if(R)quiz();else stage()}
+function all(){const R=S.step>2;speak();words();for(const i of['stage','panel','lib'])$(i).hidden=R;$('rules').hidden=S.step!==3;$('quiz').hidden=$('kinds').hidden=S.step!==4;$('opts').hidden=R;if(S.step===3)rules();else if(R)practise();else stage()}
 // ---------- actions
 const clear=()=>{S.msg='';U=[]};
 const mark=f=>{if(!isFound(f))S.found.push([f,T.F[f].opp])};
@@ -375,7 +410,7 @@ function prev(){clear();if(S.step===2)S.step=1;else{S.n--;S.found=S.found.filter
 $('lang').addEventListener('change',e=>{S.lang=e.target.value;S.msg='';try{localStorage.setItem('lang',S.lang)}catch{}nets();all()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f)tap(+e.target.dataset.f)});
 document.addEventListener('click',e=>{const c=e.target.closest('#flat [data-f]');if(c)return tap(+c.dataset.f);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.q)return quizTap(d.q);
+ if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}
  if(d.f)tap(+d.f);else if(d.s)go(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);$('steps').scrollIntoView({block:'start'})}
  else if(b.id==='next')next();else if(b.id==='prev')prev();
  else if(b.id==='home'){U=[];stage()}
@@ -388,6 +423,6 @@ sg.addEventListener('pointermove',e=>{if(!g)return;const x=e.clientX-g.x,y=e.cli
  const q=qm(Y(x*.5),X(-y*.5));if(S.step===2&&S.k!==g.n){S.k=g.n;document.querySelectorAll('#stage [data-p]').forEach((p,i)=>p.classList.toggle('on',i===S.k))}U=U.map((u,i)=>S.step===2&&i!==g.n?u:qm(q,u));draw()});
 sg.addEventListener('pointerup',()=>{if(g&&g.m<=8){if(S.step===2){S.k=g.n;stage()}else if(g.f!=null)tap(+g.f)}g=null});sg.addEventListener('pointercancel',()=>g=null);
 let lastW=0;const ro=new ResizeObserver(()=>{if(S.step<3&&sg.clientWidth!==lastW){lastW=sg.clientWidth;draw()}});
-const start=d=>{const k=d.v9;S.lang=k?.lang||pick();if(k){S.box=k.box;S.bw=k.bw}load(k?k.net:S.net);if(k){Object.assign(S,k);all()}ro.observe(sg)};
+const start=d=>{const k=d.v9;S.lang=k?.lang||guess();if(k){S.box=k.box;S.bw=k.bw}load(k?k.net:S.net);if(k){Object.assign(S,k);all()}ro.observe(sg)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({v9:{...S,msg:''}}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>
