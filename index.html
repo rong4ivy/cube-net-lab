@@ -3,6 +3,9 @@
 <title>空间推理：展开与折叠</title>
 <meta name="claude:search" content="An interactive cube net trainer in Chinese, English and German for children and anyone who finds spatial reasoning hard. The learner first finds which face will be opposite the next one, then folds that one up, from left to right around a fixed floor with the lid last. Then they compare four quarter turns of the solid with the net. A rules page shows how straight, Z and L shapes reveal opposite faces, which nets fold and which common shapes do not, and a practice page asks whether a shape folds into a cube or a box, drawing on all 35 shapes made of six squares, or which of three coloured nets makes a given cube, and what else to check for boxes: equal opposite faces and matching edges. All 11 cube nets, cubes or boxes, six colours or black-and-white symbols, on a violet comic-strip stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- app --><link rel="manifest" href="app/zh.webmanifest"><link rel="icon" href="app/icon-192.png"><link rel="apple-touch-icon" href="app/icon-180.png"><!-- /app -->
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="展开与折叠">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1b1430" media="(prefers-color-scheme:dark)">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1430);--ink:light-dark(#1d1233,#f4efff);--stage:light-dark(#c4b2ff,#7460c4);--soft:light-dark(#efe9ff,#33274f);--go:#ffd21f;--line:#1d1233}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +46,7 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 .chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.c{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 6px}
 .sw{width:28px;height:28px;border:2px solid var(--line);border-radius:6px;display:inline-grid;place-items:center;flex:none;outline:1px solid light-dark(transparent,#fff8)}.sw svg{width:22px;height:22px}
 .pn .sw{width:22px;height:22px}.pn .sw svg{width:17px;height:17px}
-#lib{padding-block:16px 40px}#nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+#lib{padding-block:16px 40px}#install{margin-top:28px;padding:4px 14px;border-radius:12px;background:var(--soft)}#install summary{padding:10px 0;font-weight:700;cursor:pointer}#install p{margin:0 0 12px}#add{background:var(--go);color:#1d1233;font-weight:700;margin-bottom:12px}#nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
 #nets button,#nets button[aria-pressed=true]{padding:10px;height:92px;background:var(--stage)}#nets button[aria-pressed=true]{border-width:4px}#nets svg{width:100%;height:100%}
 #quiz{padding-block:10px 40px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center}#quiz>p{font-weight:600}#quiz>svg{overflow:visible;display:block;width:100%;height:clamp(200px,38vh,340px);margin:14px 0}
 #quiz .say{min-height:5.2em;max-width:34em;margin:0 auto;font-weight:400}#quiz .say:empty{min-height:0}#quiz .say b{display:block;font-size:20px}.ask{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}.ask button{min-width:150px;min-height:56px;font-size:19px;font-weight:700;background:#fff;color:#1d1233;border-color:#1d1233}.ask .main{background:var(--go)}
@@ -70,11 +73,19 @@ header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-tem
 <div id="kinds" hidden><div class="kind" role="group" data-a="题型"><button data-k="1" data-t="能折成吗？"></button><button data-k="2" data-t="是哪一张？"></button></div></div>
 <section id="quiz" hidden></section>
 <section id="panel"><p id="msg" aria-live="polite"></p><div class="nav"><button id="prev" data-t="上一步"></button><button id="next"></button><button id="home" data-t="图转回原来的角度"></button></div><div id="more" class="chips"></div></section>
-<section id="lib"><h2 data-t="换一张展开图"></h2><div id="nets"></div></section>
+<section id="lib"><h2 data-t="换一张展开图"></h2><div id="nets"></div>
+<details id="install" hidden><summary data-t="放到手机桌面，像 App 一样打开"></summary><p id="how"></p><button id="add" data-t="添加" hidden></button><p data-t="打开过一次以后，不联网也能用。"></p></details></section>
 <script>{
 const $=i=>document.getElementById(i);
 // words: Chinese text -> [English, German]; {a} marks a slot
-const TXT={"看这条规律":["See the rule", "Regel ansehen"],
+const TXT={"展开与折叠":["Folding nets", "Netze falten"],
+"放到手机桌面，像 App 一样打开":["Add it to your home screen and open it like an app", "Zum Startbildschirm hinzufügen und wie eine App öffnen"],
+"点分享按钮（有时在“…”里），再选“添加到主屏幕”。":["Tap the Share button (sometimes inside “…”), then “Add to Home Screen”.", "Tippe auf „Teilen“ (manchmal unter „…“) und dann auf „Zum Home-Bildschirm“."],
+"打开浏览器菜单，选“添加到主屏幕”或“安装应用”。":["Open the browser menu and choose “Add to Home screen” or “Install app”.", "Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“."],
+"微信里不能添加。先点右上角的“…”，选择用浏览器打开。":["This does not work inside WeChat. Tap “…” at the top right and open the page in your browser.", "In WeChat geht das nicht. Tippe oben rechts auf „…“ und öffne die Seite im Browser."],
+"打开过一次以后，不联网也能用。":["After you have opened it once, it also works offline.", "Nach dem ersten Öffnen geht es auch ohne Internet."],
+"添加":["Add", "Hinzufügen"],
+"看这条规律":["See the rule", "Regel ansehen"],
 "看看这里用了哪条规律":["Which rule is this?", "Welche Regel steckt dahinter?"],
 "回到第 {n} 题":["Back to question {n}", "Zurück zu Aufgabe {n}"],
 "回到转一转":["Back to turning", "Zurück zum Drehen"],
@@ -225,7 +236,16 @@ const TXT={"看这条规律":["See the rule", "Regel ansehen"],
 const LANG={zh:'zh-CN',en:'en',de:'de'};
 const _=(k,v={})=>{const t=S.lang==='zh'?k:TXT[k]?.[S.lang==='en'?0:1]??k,x=t.replace(/\{(\w)\}/g,(m,c)=>v[c]);return/^\{|\. \{/.test(t)?x[0].toUpperCase()+x.slice(1):x};
 const guess=()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch{}l=(l||navigator.language||'en').slice(0,2).toLowerCase();return LANG[l]?l:'en'};
-function speak(){document.documentElement.lang=LANG[S.lang];document.title=_('空间推理：展开与折叠');for(const e of document.querySelectorAll('[data-t]'))e.textContent=_(e.dataset.t);for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',_(e.dataset.a));$('lang').value=S.lang}
+// ---------- on the home screen: name and hint in the chosen language, a saved copy for offline use (sw.js)
+let askInstall=null;
+const phone=/iPhone|iPad|Android|HarmonyOS/i.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+function appWords(){const m=document.querySelector('link[rel=manifest]');if(m&&!m.href.endsWith(S.lang+'.webmanifest'))m.href=`app/${S.lang}.webmanifest`;
+ document.querySelector('meta[name=apple-mobile-web-app-title]').content=_('展开与折叠');
+ $('install').hidden=!m||!phone||installed;$('add').hidden=!askInstall;$('how').hidden=!!askInstall;
+ $('how').textContent=_(/MicroMessenger/i.test(navigator.userAgent)?'微信里不能添加。先点右上角的“…”，选择用浏览器打开。':/Android|HarmonyOS/i.test(navigator.userAgent)?'打开浏览器菜单，选“添加到主屏幕”或“安装应用”。':'点分享按钮（有时在“…”里），再选“添加到主屏幕”。')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;appWords()});addEventListener('appinstalled',()=>{askInstall=null;$('install').hidden=true});
+if(isSecureContext&&location.protocol!=='file:'&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+function speak(){document.documentElement.lang=LANG[S.lang];document.title=_('空间推理：展开与折叠');appWords();for(const e of document.querySelectorAll('[data-t]'))e.textContent=_(e.dataset.t);for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',_(e.dataset.a));$('lang').value=S.lang}
 // ---------- geometry: q=[x,y,z,w], CSS axes (y down, z to viewer)
 const D={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]},CW=['U','R','D','L'];
 const H={R:[0,1,0,1],L:[0,1,0,-1],U:[1,0,0,1],D:[1,0,0,-1]};
@@ -484,6 +504,7 @@ function prev(){clear();if(S.step===2)S.step=1;else{S.n--;S.found=S.found.filter
 $('lang').addEventListener('change',e=>{S.lang=e.target.value;S.msg='';try{localStorage.setItem('lang',S.lang)}catch{}nets();all()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f)tap(+e.target.dataset.f)});
 document.addEventListener('click',e=>{const c=e.target.closest('#flat [data-f]');if(c)return tap(+c.dataset.f);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='add'){askInstall?.prompt();askInstall=null;return appWords()}
  if(d.j)return jump(d.j);if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}if(d.z){S.qbox=d.z==='1';all();return document.querySelector(`[data-z="${d.z}"]`).focus({preventScroll:true})}
  if(d.f)tap(+d.f);else if(d.s)visit(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);scrollTo(0,0)}
  else if(b.id==='next')next();else if(b.id==='prev')prev();

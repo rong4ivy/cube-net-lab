@@ -14,4 +14,4 @@ The three parts are linked: a wrong answer leads to the rule behind it, and back
 
 Open it in a language: [中文](https://rong4ivy.github.io/cube-net-lab/?lang=zh) · [English](https://rong4ivy.github.io/cube-net-lab/?lang=en) · [Deutsch](https://rong4ivy.github.io/cube-net-lab/?lang=de)
 
-Everything is in `index.html`: no tracking, no external resources, works offline.
+The whole site is `index.html`. `sw.js` and `app/` let it sit on a phone's home screen and work offline. No tracking, no external resources.
