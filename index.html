@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>空间推理：展开与折叠</title>
 <meta name="claude:search" content="An interactive cube net trainer in Chinese, English and German for children and anyone who finds spatial reasoning hard. The learner first finds which face will be opposite the next one, then folds that one up, from left to right around a fixed floor with the lid last. Then they compare four quarter turns of the solid with the net. A rules page shows how straight, Z and L shapes reveal opposite faces, which nets fold and which common shapes do not, and a practice page asks whether a shape folds into a cube or a box, drawing on all 35 shapes made of six squares, or which of three coloured nets makes a given cube, and what else to check for boxes: equal opposite faces and matching edges. All 11 cube nets, cubes or boxes, six colours or black-and-white symbols, on a violet comic-strip stage.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1430);--ink:light-dark(#1d1233,#f4efff);--stage:light-dark(#c4b2ff,#7460c4);--soft:light-dark(#efe9ff,#33274f);--go:#ffd21f;--line:#1d1233}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -15,12 +15,14 @@ button[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
 button:focus-visible,select:focus-visible{outline:3px solid #2467ff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:max(20px,calc(50vw - 620px))}
 header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lang{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#1d123366,#f4efff66);border-radius:10px;min-height:44px;padding:4px 8px;flex:none;cursor:pointer}.ttl{margin-right:auto}.ttl p{font-size:15px;line-height:1.4}
+#back{position:sticky;top:0;z-index:5;padding:10px max(20px,calc(50vw - 620px)) 0;pointer-events:none}#back button{pointer-events:auto;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 2px 10px #0004}
+.link{background:none;border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:4px;font-weight:700;color:inherit}#rules .hit{outline:5px solid var(--go);outline-offset:3px}#rules .do{margin-top:18px;background:var(--go);color:#1d1233;font-weight:700}#rules [id]{scroll-margin:90px}
 #kinds{padding:14px 20px 0;background:var(--stage)}.kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:0 auto}.kind button{min-height:52px;font-size:18px;font-weight:700;background:light-dark(#ffffff70,#0000003d);color:light-dark(#1d1233,#fff)}.kind button[aria-pressed=true]{background:#fff;color:#1d1233;border-color:#1d1233}
 .bar{display:flex;align-items:center;justify-content:center;gap:4px 18px;max-width:620px;margin:0 auto;font-weight:600}.bar.sub{justify-content:space-between}.bar div{display:flex;gap:4px}.bar button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 10px;color:inherit;font-weight:400}.bar button[aria-pressed=true]{background:none;border-color:currentColor;font-weight:700}
 #opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:12px 12px 0;background:var(--stage)}
 .seg{display:flex;padding:3px;border-radius:14px;background:light-dark(#ffffff70,#0000003d)}.seg button{background:none;color:light-dark(#1d1233,#fff);border-radius:11px;padding:4px 16px}.seg button[aria-pressed=true]{background:#fff;color:#1d1233;border-color:#1d1233;font-weight:700}
-#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#steps button{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;line-height:1.2}#steps i{font:800 22px/1 system-ui,sans-serif}#steps b{font-size:17px}#steps button[aria-current=step]{background:var(--go);color:#1d1233;border-color:var(--ink)}
+#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#steps button{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;line-height:1.2}#steps i{font:800 22px/1 system-ui,sans-serif}#steps b{font-size:17px}#steps button[aria-current]{background:var(--go);color:#1d1233;border-color:var(--ink)}
 #hint{padding-block:16px;font-size:19px;line-height:1.5}#hint b{background:var(--go);color:#1d1233;border-radius:8px;padding:2px 10px;margin-right:8px}
 #stage{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;padding:12px max(12px,calc(50vw - 640px));background:var(--stage);color:light-dark(#1d1233,#fff)}
 .pn{display:flex;flex-direction:column;border-radius:14px;padding:8px;background:light-dark(#ffffff52,#0000002e);border:3px solid transparent}
@@ -51,13 +53,15 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
 .card{margin:0;display:flex;flex-direction:column;border:0;border-radius:14px;padding:14px 12px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center;line-height:1.4}
 .card svg{width:100%;height:112px}.card figcaption{margin-top:10px;font-weight:600}.card small{display:block;font-size:15px;font-weight:400}
-@media(max-width:680px){header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ask .main,#quiz .say{scroll-margin-bottom:12px}#quiz>svg{height:clamp(170px,30vh,260px);margin:8px 0}#quiz>svg.cube{height:clamp(110px,18vh,170px);margin:4px 0 10px}.picks{gap:8px}.picks button{padding:6px}.picks svg{height:clamp(84px,13vh,120px)}.ask button{flex:1;min-width:0;padding-inline:8px}h1{font-size:21px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
+@media(max-width:680px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#back{padding-inline:16px}
+header,#steps,#hint,#panel,#lib,#rules,#quiz{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ask .main,#quiz .say{scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}#steps{position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:1px solid light-dark(#1d123333,#f4efff33);padding-block:8px calc(8px + env(safe-area-inset-bottom))}#quiz>svg{height:clamp(170px,30vh,260px);margin:8px 0}#quiz>svg.cube{height:clamp(110px,18vh,170px);margin:4px 0 10px}.picks{gap:8px}.picks button{padding:6px}.picks svg{height:clamp(84px,13vh,120px)}.ask button{flex:1;min-width:0;padding-inline:8px}h1{font-size:21px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
 #opts{gap:8px;padding-inline:8px}#kinds{padding-inline:16px}.seg button{font-size:15px;padding:4px 8px}
 #stage{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr))}#stage.odd .net{grid-column:span 2}.vw,#flat{height:23vh;min-height:150px}#stage.fold{grid-template-columns:minmax(0,1fr)}#stage.fold .vw,#stage.fold #flat{height:27vh;min-height:170px}.nav button{flex:1;min-width:0}}
 </style></head><body>
 <header><div class="ttl"><h1 data-t="空间推理：展开与折叠"></h1><p data-t="正方体和长方体的展开图"></p></div>
 <select id="lang" data-a="语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select></header>
 <nav id="steps" data-a="步骤"></nav>
+<div id="back" hidden><button data-j="back"></button></div>
 <p id="hint"></p>
 <div id="opts"><div class="seg" role="group" data-a="形状"><button id="cube" data-t="正方体"></button><button id="box" data-t="长方体"></button></div>
 <div class="seg" role="group" data-a="图案"><button id="col" data-t="六种颜色"></button><button id="bw" data-t="黑白图案"></button></div></div>
@@ -70,7 +74,17 @@ header{display:flex;gap:16px;align-items:flex-start;padding-block:14px 12px}#lan
 <script>{
 const $=i=>document.getElementById(i);
 // words: Chinese text -> [English, German]; {a} marks a slot
-const TXT={"能折成长方体吗？先看位置，再看大小和边。":["Does it fold into a box? Check the positions first, then sizes and edges.", "Wird daraus ein Quader? Prüfe erst die Lage, dann Größen und Kanten."],
+const TXT={"看这条规律":["See the rule", "Regel ansehen"],
+"看看这里用了哪条规律":["Which rule is this?", "Welche Regel steckt dahinter?"],
+"回到第 {n} 题":["Back to question {n}", "Zurück zu Aufgabe {n}"],
+"回到转一转":["Back to turning", "Zurück zum Drehen"],
+"跳到转一转":["Skip to turning", "Gleich drehen"],
+"练 5 题：是哪一张？":["5 questions: which net?", "5 Aufgaben: Welches Netz?"],
+"练 5 题：能折成正方体吗？":["5 questions: does it fold into a cube?", "5 Aufgaben: Wird das ein Würfel?"],
+"练 5 题：能折成长方体吗？":["5 questions: does it fold into a box?", "5 Aufgaben: Wird das ein Quader?"],
+"长条拐个弯":["A strip with a bend", "Ein Streifen mit Knick"],
+"有一个面，隔一格和 Z 形各有一个对立面":["One face has two opposites: one in line, one through a Z", "Eine Fläche hat zwei Gegenflächen: eine in der Reihe, eine über ein Z"],
+"能折成长方体吗？先看位置，再看大小和边。":["Does it fold into a box? Check the positions first, then sizes and edges.", "Wird daraus ein Quader? Prüfe erst die Lage, dann Größen und Kanten."],
 "对了，能折成长方体。":["Right, it folds into a box.", "Richtig, das wird ein Quader."],
 "对了，折不成长方体。":["Right, it does not fold into a box.", "Richtig, das wird kein Quader."],
 "不对，它能折成长方体。":["Not quite. It does fold into a box.", "Leider nicht. Das wird doch ein Quader."],
@@ -301,7 +315,7 @@ function flat(){const el=$('flat');if(!el)return;const P=pose(new Set()),see=S.s
   return`<g data-f="${f}" role="button" tabindex="0" aria-label="${nm(f)}${f===T.base?', '+_('盒底'):''}" opacity="${see&&!see.has(f)?.3:1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${S.bw?'#fff':COL[f][1]}" stroke="#1d1233" stroke-width="5"/>${S.step===1&&f===turn()[S.n]?`<rect x="${x+9}" y="${y+9}" width="${w-18}" height="${h-18}" fill="none" stroke="#1d1233" stroke-width="12"/><rect x="${x+9}" y="${y+9}" width="${w-18}" height="${h-18}" fill="none" stroke="#fff" stroke-width="6"/>`:''}${S.bw?`<g transform="translate(${cx-24} ${cy-24}) scale(2)">${SYM[f][1].replace(/<\/?svg[^>]*>/g,'')}</g>`:''}${t==='dot'?`<circle cx="${bx}" cy="${by}" r="${S.bw?9:13}" fill="#1d1233" stroke="#fff" stroke-width="5"/>`:t?`<circle cx="${bx}" cy="${by}" r="${z}" fill="#fff" stroke="#1d1233" stroke-width="4"/><text x="${bx}" y="${by+z*.33}" text-anchor="middle" font-size="${t.length===2?z*.78:z*1.2}" font-weight="700" fill="#1d1233">${t}</text>`:''}</g>`}).join('');
  el.innerHTML=`<svg viewBox="${x0-5} ${y0-5} ${x1-x0+10} ${y1-y0+10}" role="img" aria-label="${_('平面图')}">${g}</svg>`}
 // ---------- words
-const NAMES=['折一折','转一转','找规律','练一练'],MARK=[1,2,'★','✎'];
+const NAMES=[['折一折',1],['找规律',3],['练一练',4]]; // folding and turning (steps 1 and 2) are one section
 function words(){const s=S.step,box=S.box;let h='',m=S.msg,nx='';
  if(s===1){const q=turn(),f=q[S.n-1],g=q[S.n],o=S.n?T.F[f].opp:-1,b=S.n<5?T.F[g].opp:-1;
   if(S.n===5)h=_(box?'盖上{a}，长方体折好了。':'盖上{a}，正方体折好了。',{a:nm(f)});
@@ -315,25 +329,26 @@ function words(){const s=S.step,box=S.box;let h='',m=S.msg,nx='';
   m=_('转一圈看到四个邻居：{l}。唯一看不到的{b}在最下面，就是{a}的对立面。点平面图上别的面，可以换它在最上面。',{l:list([2,3,0,1].map(i=>r[i])),a:nm(S.anchor),b:nm(F.opp)})+'<br>'+_('注意：这里的纸两面都有颜色。考试题通常只有外面有颜色，要往背面折，左右会和这里相反。');nx=_('换一张展开图')}
  if(s===3)h=_('数字相同的两个面，是对立面。');
  if(s===4)h=_(S.kind===2?'哪张展开图能折成这个正方体？看得见的三个面，不能有对立面。':S.qbox?'能折成长方体吗？先看位置，再看大小和边。':'能折成正方体吗？每个面都要正好有 1 个对立面。');
- $('hint').innerHTML=`<b>${_('提示')}</b>`+h;$('msg').innerHTML=m;$('msg').hidden=!m;$('next').textContent=nx;$('prev').disabled=s===1&&!S.n;
- $('steps').innerHTML=NAMES.map((n,i)=>`<button data-s="${i+1}" ${s===i+1?'aria-current="step"':''}><i>${MARK[i]}</i><b>${_(n)}</b></button>`).join('');
+ $('hint').innerHTML=`<b>${_('提示')}</b>`+h;$('more').innerHTML=s===2?link('rule','看看这里用了哪条规律'):s===1&&S.n<5?link('skip','跳到转一转'):'';$('msg').innerHTML=m;$('msg').hidden=!m;$('next').textContent=nx;$('prev').disabled=s===1&&!S.n;
+ $('steps').innerHTML=NAMES.map(([n,t],i)=>`<button data-s="${t}" ${(s===2?1:s)===t?'aria-current="page"':''}><i>${i+1}</i><b>${_(n)}</b></button>`).join('');
  for(const[i,v]of[['cube',!S.box],['box',S.box],['col',!S.bw],['bw',S.bw]])$(i).setAttribute('aria-pressed',v)}
 function nets(){$('nets').innerHTML=NETS.map((n,i)=>{const w=Math.max(...n.map(c=>c[0]))+1,h=Math.max(...n.map(c=>c[1]))+1;
  return`<button data-n="${i}" aria-pressed="${i===S.net}" aria-label="${_('展开图 {n}',{n:i+1})}"><svg viewBox="-.1 -.1 ${w+.2} ${h+.2}">${n.map((c,f)=>`<rect x="${c[0]}" y="${h-1-c[1]}" width="1" height="1" fill="${S.bw?'#fff':COL[f][1]}" stroke="#1d1233" stroke-width=".07"/>`).join('')}</svg></button>`}).join('')}
 // ---------- rules page: c = cells (y down), m = number on a cell, x = cells that end up on the same side of the cube
 const RULES=[
- {c:[[0,0],[1,0],[2,0]],m:{0:1,2:1},t:'一条线，隔一格',d:'是对立面'},
- {c:[[0,0],[1,0],[1,1],[2,1]],m:{0:1,3:1},t:'Z 形的两头',d:'是对立面'},
- {c:[[0,0],[1,0],[1,1],[1,2],[2,2]],m:{0:1,4:1},t:'长的 Z 形，也一样',d:'中间要是直的'},
+ {c:[[0,0],[1,0],[2,0]],m:{0:1,2:1},r:'line',t:'一条线，隔一格',d:'是对立面'},
+ {c:[[0,0],[1,0],[1,1],[2,1]],m:{0:1,3:1},r:'z',t:'Z 形的两头',d:'是对立面'},
+ {c:[[0,0],[1,0],[1,1],[1,2],[2,2]],m:{0:1,4:1},r:'zlong',t:'长的 Z 形，也一样',d:'中间要是直的'},
  {c:[[0,0],[0,1],[1,1]],m:{0:1,2:2},t:'L 形的两头',d:'是邻居，不是对立面'}];
 const GOOD=[['一排 4 个，两边各 1 个：都可以。伸出来的两个是对立面。',[0,1,2,3,4,5]],['一排 3 个，一边接 2 个，另一边接 1 个',[6,7,8]],['阶梯形',[9,10]]];
 const BAD=[
- {c:[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1]],x:[0,4],t:'一排 5 个',d:'头和尾重叠'},
- {c:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1,2,3],t:'田字形',d:'4 个挤在一起，折不起来'},
- {c:[[0,0],[3,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1],t:'两个在同一边',d:'一排 4 个，要两边各 1 个'},
- {c:[[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]],x:[0,1],t:'凹字形',d:'也是两个在同一边'},
- {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[2,3]],x:[0,4],t:'大 L 形',d:'转角的面有两个对立面'},
- {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[1,3]],x:[0,4],t:'大 L 形，再多一格',d:'同样的问题'}];
+ {c:[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1]],x:[0,4],r:'five',t:'一排 5 个',d:'头和尾重叠'},
+ {c:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1,2,3],r:'block',t:'田字形',d:'4 个挤在一起，折不起来'},
+ {c:[[0,0],[3,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1],r:'side',t:'两个在同一边',d:'一排 4 个，要两边各 1 个'},
+ {c:[[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]],x:[0,1],r:'cup',t:'凹字形',d:'也是两个在同一边'},
+ {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[2,3]],x:[0,4],r:'corner',t:'大 L 形',d:'转角的面有两个对立面'},
+ {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[1,3]],x:[0,4],t:'大 L 形，再多一格',d:'同样的问题'},
+ {c:[[0,0],[0,1],[0,2],[0,3],[1,3],[1,4]],x:[0,5],r:'bend',t:'长条拐个弯',d:'有一个面，隔一格和 Z 形各有一个对立面'}];
 const TINT=['','#ffd21f','#7cc4ff','#ff9d8a'];
 function grid(n,m={},x=[],e){const w=Math.max(...n.map(c=>c[0]+(c[2]??1))),h=Math.max(...n.map(c=>c[1]+(c[3]??1))),W=Math.max(w,3),H=Math.max(h,3);
  return`<svg viewBox="${(w-W)/2-.06} ${(h-H)/2-.06} ${W+.12} ${H+.12}" aria-hidden="true">${n.map((c,i)=>{const a=c[2]??1,b=c[3]??1,X=c[0]+a/2,Y=c[1]+b/2,t=m[i],bad=x.includes(i),z=Math.min(.2,.27*Math.min(a,b));
@@ -343,24 +358,25 @@ const BOX=[[0,.75,1.5,1],[1.5,.75,.75,1],[2.25,.75,1.5,1],[3.75,.75,.75,1],[2.25
 // a net drawn with real box sizes; faces are placed next to the face they hang on
 function boxNet(i,dim=[1.5,1,.75]){const t=build(NETS[i],dim),P=[];for(const f of t.order){const F=t.F[f],[w,h]=F.s;if(F.p<0){P[f]=[0,0];continue}const a=t.F[F.p].s,d=D[F.d];P[f]=[P[F.p][0]+d[0]*(a[0]+w)/2,P[F.p][1]-d[1]*(a[1]+h)/2]}
  const c=P.map((p,f)=>[p[0]-t.F[f].s[0]/2,p[1]-t.F[f].s[1]/2,t.F[f].s[0],t.F[f].s[1]]),x=Math.min(...c.map(r=>r[0])),y=Math.min(...c.map(r=>r[1]));return{c:c.map(r=>[r[0]-x,r[1]-y,r[2],r[3]]),m:goodNet(i).m}}
-const SIZE=[{c:BOX,m:BM,t:'可以',d:'每一对都一样大'},{c:[[.5,.75,1,1],...BOX.slice(1)],m:BM,x:[0,2],t:'不可以',d:'打 ✕ 的一对，一大一小'}];
-const EDGE=[{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,.45,1.5,.75]],e:['#0b8f3c',[1.5,.45,1.5,1.2],[1.5,1.2,2.25,1.2]],t:'可以',d:'两条绿边一样长，正好合上'},{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,0,1.5,1.2]],e:['#f0301f',[1.5,0,1.5,1.2],[1.5,1.2,2.25,1.2]],t:'不可以',d:'两条红边一长一短，合不上'}];
+const SIZE=[{c:BOX,m:BM,t:'可以',d:'每一对都一样大'},{c:[[.5,.75,1,1],...BOX.slice(1)],m:BM,x:[0,2],r:'size',t:'不可以',d:'打 ✕ 的一对，一大一小'}];
+const EDGE=[{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,.45,1.5,.75]],e:['#0b8f3c',[1.5,.45,1.5,1.2],[1.5,1.2,2.25,1.2]],t:'可以',d:'两条绿边一样长，正好合上'},{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,0,1.5,1.2]],e:['#f0301f',[1.5,0,1.5,1.2],[1.5,1.2,2.25,1.2]],r:'edge',t:'不可以',d:'两条红边一长一短，合不上'}];
 const BOXOK=[0,3,6,9,10];
 const PRISM={...boxNet(0,[.8,1.6,.8]),t:'两头是正方形',d:'4 个一样的长方形，加 2 个一样的正方形'};
 const BOXBAD=[
  {c:[[0,1,1.5,1],[1.5,1,.75,1],[2.25,1,1.5,1],[3.75,1,.75,1],[2.25,0,1.5,1],[2.25,2,1.5,1]],x:[4,5],t:'边太长',d:'打 ✕ 的两个一样大，但是比旁边的边长'},
- {c:[...BOX.slice(0,5),[3.75,1.75,1.5,.75]],x:[5],t:'方向错',d:'大小对，但要竖着接'},
- {c:[...BOX.slice(0,4),[0,0,1.5,.75],[2.25,0,1.5,.75]],x:[4,5],t:'两个在同一边',d:'会重叠，和正方体一样'}];
-function rules(){const card=q=>`<figure class="card">${grid(q.c,q.m,q.x,q.e)}<figcaption>${_(q.t)}<small>${_(q.d)}</small></figcaption></figure>`,cards=a=>`<div class="cards">${a.map(card).join('')}</div>`;
- $('rules').innerHTML=`<h2>${_('怎么找对立面')}</h2>${cards(RULES)}
+ {c:[...BOX.slice(0,5),[3.75,1.75,1.5,.75]],x:[5],r:'turn',t:'方向错',d:'大小对，但要竖着接'},
+ {c:[...BOX.slice(0,4),[0,0,1.5,.75],[2.25,0,1.5,.75]],x:[4,5],r:'boxside',t:'两个在同一边',d:'会重叠，和正方体一样'}];
+const drill=(j,t)=>`<button class="do" data-j="${j}">${_(t)}</button>`;
+function rules(){const card=q=>`<figure class="card"${q.r?` id="r-${q.r}"`:''}>${grid(q.c,q.m,q.x,q.e)}<figcaption>${_(q.t)}<small>${_(q.d)}</small></figcaption></figure>`,cards=a=>`<div class="cards">${a.map(card).join('')}</div>`;
+ $('rules').innerHTML=`<h2>${_('怎么找对立面')}</h2>${cards(RULES)}${drill('which','练 5 题：是哪一张？')}
 <h2>${_('这些可以折成')}</h2><p>${_('每个面都正好有 1 个对立面。一共只有 11 种，转过来、翻过来都算同一种。点一个，看它怎么折。')}</p>
-${GOOD.map(([t,a])=>`<h3>${_(t)}</h3><div class="cards">${a.map(i=>{const g=goodNet(i);return`<button class="card" data-n="${i}" aria-label="${_('折展开图 {n}',{n:i+1})}">${grid(g.c,g.m)}</button>`}).join('')}</div>`).join('')}
-<h2>${_('这些不可以')}</h2><p>${_('打 ✕ 的面有问题：不是重叠，就是挤在一起。')}</p>${cards(BAD)}
-<h2>${_('长方体，多查两点')}</h2><p>${_('先看形状，规律和正方体一样。形状对了，再查大小和边。')}</p>
+${GOOD.map(([t,a])=>`<h3>${_(t)}</h3><div class="cards">${a.map(i=>{const g=goodNet(i);return`<button class="card" id="r-net${i}" data-n="${i}" aria-label="${_('折展开图 {n}',{n:i+1})}">${grid(g.c,g.m)}</button>`}).join('')}</div>`).join('')}
+<h2>${_('这些不可以')}</h2><p>${_('打 ✕ 的面有问题：不是重叠，就是挤在一起。')}</p>${cards(BAD)}${drill('cube','练 5 题：能折成正方体吗？')}
+<h2 id="r-box">${_('长方体，多查两点')}</h2><p>${_('先看形状，规律和正方体一样。形状对了，再查大小和边。')}</p>
 <h3>${_('第一点：对立面要一样大')}</h3>${cards(SIZE)}
 <h3>${_('第二点：折起来会碰到的两条边，要一样长')}</h3>${cards(EDGE)}
 <h3>${_('这些可以折成长方体。点一个，看它怎么折。')}</h3><div class="cards">${BOXOK.map(i=>{const g=boxNet(i);return`<button class="card" data-n="${i}" data-b="1" aria-label="${_('折长方体展开图 {n}',{n:i+1})}">${grid(g.c,g.m)}</button>`}).join('')}${card(PRISM)}</div>
-<h3>${_('这些不可以')}</h3>${cards(BOXBAD)}`}
+<h3>${_('这些不可以')}</h3>${cards(BOXBAD)}${drill('box','练 5 题：能折成长方体吗？')}`}
 // ---------- practice: all 35 shapes made of 6 joined squares, 11 fold and 24 do not
 const NOFOLD="000102030405 000102030410 000102030411 000102030412 000102031011 000102031012 000102031013 000102031020 000102031112 000102031121 000102031314 000102101112 000102101120 000102101121 000102101213 000102101220 000102111213 000102112021 000102121322 000102121323 000102122223 000110111221 000110111222 000111122021".split(' ').map(t=>t.match(/../g).map(c=>[+c[0],+c[1]]));
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -388,7 +404,7 @@ function gaps(c,t,f){const F=t.F[f],p=F.p,d=D[F.d],a=c[f],out=[];for(const k in 
  const corner=q[0]?Math.abs((q[0]>0?a[0]+a[2]:a[0])-X):Math.abs((q[1]>0?a[1]+a[3]:a[1])-Y);if(corner>1e-6)continue;
  const l=d[0]?a[2]:a[3],m=q[0]?b[2]:b[3];if(Math.abs(l-m)>1e-6)return[[X,Y,X+d[0]*l,Y+d[1]*l],[X,Y,X+q[0]*m,Y+q[1]*m]]}return null}
 function boxGood(n){const i=n%11,dim=ORDER[Math.floor(n/11)].map(j=>SIDES[j]),L=lay(NETS[i],dim);return{...L,i,dim,m:goodNet(i).m}}
-function boxBad(kind){for(;;){if(kind==='place'){const c=pick(NOFOLD),R=reason(c);if(R.x.length===4&&R.t.includes('田'))continue;const L=lay(c,shuffle([...SIDES]));if(clean(L.c,L.t))return{ok:false,kind,c:L.c,x:R.x,t:R.t};continue}
+function boxBad(kind){for(;;){if(kind==='place'){const c=pick(NOFOLD),R=reason(c);if(R.x.length===4&&R.t.includes('田'))continue;const L=lay(c,shuffle([...SIDES]));if(clean(L.c,L.t))return{ok:false,kind,cells:c,c:L.c,x:R.x,t:R.t};continue}
  const G=boxGood(Math.floor(Math.random()*66)),{t}=G,f=pick([0,1,2,3,4,5].filter(f=>t.F[f].leaf&&t.F[f].p>=0)),F=t.F[f],h=D[F.d][0]!==0,along=h?F.s[1]:F.s[0],deep=h?F.s[0]:F.s[1],by=pick([.5,1.7]);
  if(kind==='size'){const c=resize(G.c,t,f,along,deep*by,0);if(clean(c,t))return{ok:false,kind,c,x:[f,F.opp],t:'打 ✕ 的两个面是对立面，但是一大一小。'};continue}
  if(Math.random()<.5){const c=resize(G.c,t,f,deep,along,Math.random()<.5),e=gaps(c,t,f);if(e&&clean(c,t))return{ok:false,kind:'turn',c,x:[f],e,t:'打 ✕ 的面大小对，但是方向接错了，两条黄边不一样长。'};continue}
@@ -400,14 +416,14 @@ const dealBox=kind=>{const k=Math.floor(Math.random()*8);if(kind!=='ok')return{.
 const round=()=>S.qbox?S.bquiz:S.quiz;
 const plain=q=>grid(q.c?spinBox(q).c:shape(q));
 const newRound=()=>{if(S.qbox){const w=shuffle(['size','edge','place']);S.bquiz={list:shuffle(['ok','ok',w[0],w[1],Math.random()<.5?'ok':w[2]]).map(dealBox),at:0,ans:null,right:0,miss:[]};return}
- S.quiz={list:shuffle([true,true,false,false,Math.random()<.5].map(deal)),at:0,ans:null,right:0,miss:[]}};
+ let list;do list=shuffle([true,true,false,false,Math.random()<.5].map(deal));while(new Set(list.map(q=>q.ok+'-'+q.i)).size<5);S.quiz={list,at:0,ans:null,right:0,miss:[]}};
 const marked=q=>q.c?(b=>grid(b.c,q.ok?q.m:{},q.x||[],b.e))(spinBox(q)):q.ok?grid(shape(q),goodNet(q.i).m):grid(shape(q),{},reason(shape(q)).x);
 const reveal=()=>{const b=document.querySelector('#quiz .main');b?.focus({preventScroll:true});(b||document.querySelector('#quiz .say'))?.scrollIntoView({block:'nearest'})};
 function answer(a){const Z=round(),q=Z.list[Z.at];if(!q||Z.ans!==null)return;Z.ans=a;if(!q.again){if(a===q.ok)Z.right++;else{Z.miss.push(q);Z.list.push({...q,again:true,k:(q.k+1+Math.floor(Math.random()*7))%8})}}quiz();reveal()}
 function quiz(){if(!round())newRound();const Z=round(),q=Z.list[Z.at];
  if(!q){$('quiz').innerHTML=`${bar('')}<p style="margin-top:14px">${_('做完了！{m} 张图，第一次就答对 {n} 张。',{m:5,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${marked(q)}<figcaption>${_(q.ok?'可以':'不可以')}</figcaption></figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
  const done=Z.ans!==null,good=Z.ans===q.ok;
- $('quiz').innerHTML=`${bar(_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length}))}${done?marked(q):plain(q)}<div class="say" aria-live="polite">${done?`<b>${_(q.c?(good?(q.ok?'对了，能折成长方体。':'对了，折不成长方体。'):q.ok?'不对，它能折成长方体。':'不对，它折不成长方体。'):good?(q.ok?'对了，可以折成。':'对了，折不成。'):q.ok?'不对，它可以折成。':'不对，它折不成。')}</b>${_(q.c?q.t:q.ok?'数字相同的是对立面，每个面正好有 1 个。':reason(shape(q)).t)}${good||q.again?'':'<br>'+_('同样的图，等一下换个方向再练一次。')}`:''}</div>
+ $('quiz').innerHTML=`${bar(_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length}))}${done?marked(q):plain(q)}<div class="say" aria-live="polite">${done?`<b>${_(q.c?(good?(q.ok?'对了，能折成长方体。':'对了，折不成长方体。'):q.ok?'不对，它能折成长方体。':'不对，它折不成长方体。'):good?(q.ok?'对了，可以折成。':'对了，折不成。'):q.ok?'不对，它可以折成。':'不对，它折不成。')}</b>${_(q.c?q.t:q.ok?'数字相同的是对立面，每个面正好有 1 个。':reason(shape(q)).t)}${good||q.again?'':'<br>'+_('同样的图，等一下换个方向再练一次。')}${good?'':'<br>'+link('why','看这条规律')}`:''}</div>
 <div class="ask">${done?`${q.ok?`<button data-q="fold">${_('看它怎么折')}</button>`:''}<button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button>`:`<button data-q="yes">${_('可以')}</button><button data-q="no">${_('不可以')}</button>`}</div>`}
 // "which net?": colours are on the outside and the net folds backwards, as in tests. The wrong nets put two of the three visible colours opposite each other.
 const cn=c=>_(COL[c][0]+'色'),det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
@@ -427,21 +443,38 @@ function quiz2(){if(!S.which)newWhich();const Z=S.which,q=Z.list[Z.at];
  if(!q){$('quiz').innerHTML=`<p>${_('做完了！{m} 题，第一次就答对 {n} 题。',{m:Z.list.length,n:Z.right})}</p>${Z.miss.length?`<h2 style="margin-top:20px">${_('这几张再看一看')}</h2><div class="cards">${Z.miss.map(q=>`<figure class="card">${cube(q)}<div style="height:12px"></div>${colours(q,q.opts.find(o=>!o.bad),1)}</figure>`).join('')}</div>`:''}<div class="ask" style="margin-top:20px"><button class="main" data-q="round">${_('再来一组')}</button></div>`;return}
  const last=q.opts[Z.tried[Z.tried.length-1]],done=last&&!last.bad,L=q.v.map(cn).join(S.lang==='zh'?'、':', ');
  $('quiz').innerHTML=`${bar(_('第 {n} 题，共 {m} 题',{n:Z.at+1,m:Z.list.length}))}${cube(q)}<div class="picks">${q.opts.map((o,n)=>{const t=Z.tried.includes(n);return`<button data-w="${n}" class="${t?o.bad?'no':'yes':''}" ${t||done?'disabled':''} aria-label="${_('展开图 {n}',{n:n+1})}">${colours(q,o,t)}</button>`}).join('')}</div>
-<div class="two"><div class="say" aria-live="polite">${done?`<b>${_('对了！')}</b>${_('{l}的数字都不同，互相是邻居，所以能同时看到。',{l:L})}`:last?_('{a}和{b}在这张图里是对立面，不可能同时看到。再选一次。',{a:cn(last.bad[0]),b:cn(last.bad[1])}):''}</div></div>
+<div class="two"><div class="say" aria-live="polite">${done?`<b>${_('对了！')}</b>${_('{l}的数字都不同，互相是邻居，所以能同时看到。',{l:L})}`:last?_('{a}和{b}在这张图里是对立面，不可能同时看到。再选一次。',{a:cn(last.bad[0]),b:cn(last.bad[1])})+'<br>'+link('why','看这条规律'):''}</div></div>
 ${done?`<div class="ask"><button class="main" data-q="next">${_(Z.at+1<Z.list.length?'下一题':'看结果')}</button></div>`:''}`}
 // top line of a question: cube or box (a branch of "does it fold?") and the progress
 const bar=t=>`<div class="bar${S.kind===1?' sub':''}">${S.kind===1?`<div role="group" aria-label="${_('形状')}">${['正方体','长方体'].map((n,z)=>`<button data-z="${z}" aria-pressed="${!!z===S.qbox}">${_(n)}</button>`).join('')}</div>`:''}${t?`<span>${t}</span>`:''}</div>`;
 const practise=()=>{for(const b of document.querySelectorAll('#kinds button'))b.setAttribute('aria-pressed',+b.dataset.k===S.kind);S.kind===2?quiz2():quiz()};
 function quizTap(a){if(S.kind===2){const Z=S.which;if(a==='round')newWhich();else{Z.at++;Z.tried=[]}return quiz2()}
  const Z=round();if(a==='yes'||a==='no')return answer(a==='yes');
- if(a==='fold'){const q=Z.list[Z.at];S.box=!!q.c;load(q.i,q.dim?.map(v=>v*85));S.msg=_('这是同一种图，方向可能不同。')+'<br>'+$('msg').innerHTML;all();return $('steps').scrollIntoView({block:'start'})}
+ if(a==='fold'){const q=Z.list[Z.at];S.box=!!q.c;S.back=toQuiz();load(q.i,q.dim?.map(v=>v*85));S.msg=_('这是同一种图，方向可能不同。')+'<br>'+$('msg').innerHTML;all();return scrollTo(0,0)}
  if(a==='round')newRound();else{Z.at++;Z.ans=null}quiz()}
-function all(){const R=S.step>2;speak();words();for(const i of['stage','panel','lib'])$(i).hidden=R;$('rules').hidden=S.step!==3;$('quiz').hidden=$('kinds').hidden=S.step!==4;$('opts').hidden=R;if(S.step===3)rules();else if(R)practise();else stage()}
+// ---------- links between the sections. A detour never changes the question or the fold it started from: S.back remembers where to return.
+function ruleOf(q){if(!q.ok){if(q.kind==='size'||q.kind==='edge'||q.kind==='turn')return q.kind;const c=q.c||NOFOLD[q.i];return misfit(q.c?q.cells:c,!!q.c)}return q.c?'box':'net'+q.i}
+function misfit(c,box){const R=reason(c);if(R.t.includes('田'))return'block';if(R.t.includes('5 个'))return'five';
+ const at=(x,y)=>c.findIndex(p=>p[0]===x&&p[1]===y),N=facing(c).map(String),P=[];for(const a of R.x)for(const b of R.x)if(a<b&&N[a]===N[b])P.push([c[a],c[b]]);
+ for(const[A,B]of P)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=(dx?A[0]===B[0]:A[1]===B[1])&&Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1]);if(!n)continue;const ux=Math.sign(B[0]-A[0]),uy=Math.sign(B[1]-A[1]);let ok=true;for(let i=0;i<=n;i++)ok=ok&&at(A[0]+dx+ux*i,A[1]+dy+uy*i)>=0;if(ok)return box?'boxside':n===2?'cup':'side'}
+ const two=(p,q)=>p[0]===q[0]&&Math.abs(p[1]-q[1])===2||p[1]===q[1]&&Math.abs(p[0]-q[0])===2;return P.some(([A,B])=>c.some(p=>two(p,A)&&two(p,B)))?'corner':'bend'}
+const pairRule=(q,o)=>{const[a,b]=o.bad.map(k=>q.c[o.p.indexOf(k)]),n=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);return n===2?'line':n===3?'z':'zlong'};
+const link=(j,t)=>`<button class="link" data-j="${j}">${_(t)}</button>`;
+function toRule(id,back){S.back=back;S.hit=id;S.step=3;S.msg='';all();const e=$('r-'+id);e?.scrollIntoView({block:id==='box'?'start':'center'});e?.focus?.({preventScroll:true})}
+const toQuiz=()=>({s:4,kind:S.kind,qbox:S.qbox});
+function jump(j){if(j==='skip')return go(2);
+ if(j==='rule')return toRule(S.box?'box':'net'+S.net,{s:2});
+ if(j==='why'){const Z=S.kind===2?S.which:round(),q=Z.list[Z.at];return toRule(S.kind===2?pairRule(q,q.opts[Z.tried[Z.tried.length-1]]):ruleOf(q),toQuiz())}
+ if(j==='back'){const b=S.back;S.back=null;S.hit=null;S.msg='';U=[];S.step=b.s;if(b.s===4){S.kind=b.kind;S.qbox=b.qbox}all();if(b.s===4)reveal();else scrollTo(0,0);return}
+ S.back=S.hit=null;S.kind=j==='which'?2:1;if(j!=='which')S.qbox=j==='box';const Z=S.kind===2?S.which:round();if(Z&&!Z.list[Z.at])S.kind===2?newWhich():newRound();S.step=4;all();scrollTo(0,0)}
+function visit(s){S.back=S.hit=null;if(s===1){S.step=S.last||1;S.msg='';U=[]}else S.step=s;all();scrollTo(0,0)}
+function backBar(){const b=S.back,e=$('back');e.hidden=!b||b.s===S.step;if(e.hidden)return;const Z=b.s===4&&(b.kind===2?S.which:b.qbox?S.bquiz:S.quiz);e.firstChild.textContent='← '+(Z?_('回到第 {n} 题',{n:Z.at+1}):_('回到转一转'))}
+function all(){const R=S.step>2;if(!R)S.last=S.step;backBar();speak();words();for(const i of['stage','panel','lib'])$(i).hidden=R;$('rules').hidden=S.step!==3;$('quiz').hidden=$('kinds').hidden=S.step!==4;$('opts').hidden=R;if(S.step===3){rules();if(S.hit&&S.hit!=='box')$('r-'+S.hit)?.classList.add('hit')}else if(R)practise();else stage()}
 // ---------- actions
 const clear=()=>{S.msg='';U=[]};
 const mark=f=>{if(!isFound(f))S.found.push([f,T.F[f].opp])};
 function go(s){clear();S.step=s;S.k=0;if(s>2)return all();if(s===2){S.n=5;for(const f of turn())mark(f)}S.anchor=lid();all()}
-function load(n,dim){S.net=n;S.dim=dim;T=build(NETS[n],S.box?dim||[150,100,75]:[100,100,100]);S.found=[];S.n=0;S.step=1;S.k=0;clear();nets();all()}
+function load(n,dim){if(S.back?.s===2)S.back=null;S.net=n;S.dim=dim;T=build(NETS[n],S.box?dim||[150,100,75]:[100,100,100]);S.found=[];S.n=0;S.step=1;S.k=0;clear();nets();all()}
 function tap(f){if(S.step===2){S.anchor=f;S.k=0;U=[];return all()}
  const g=turn()[S.n];if(g==null||f===g||isFound(g)||placed(T.F[g].opp))return;
  if(f===T.F[g].opp){mark(g);S.msg=_('对了！{a}和{b}是对立面。',{a:nm(g),b:nm(f)})}else S.msg=_('{b}会和{a}挨在一起，不是对立面。再找找。',{a:nm(g),b:nm(f)});all()}
@@ -450,8 +483,8 @@ function prev(){clear();if(S.step===2)S.step=1;else{S.n--;S.found=S.found.filter
 $('lang').addEventListener('change',e=>{S.lang=e.target.value;S.msg='';try{localStorage.setItem('lang',S.lang)}catch{}nets();all()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f)tap(+e.target.dataset.f)});
 document.addEventListener('click',e=>{const c=e.target.closest('#flat [data-f]');if(c)return tap(+c.dataset.f);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}if(d.z){S.qbox=d.z==='1';all();return document.querySelector(`[data-z="${d.z}"]`).focus({preventScroll:true})}
- if(d.f)tap(+d.f);else if(d.s)go(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);$('steps').scrollIntoView({block:'start'})}
+ if(d.j)return jump(d.j);if(d.q)return quizTap(d.q);if(d.w)return choose(+d.w);if(d.k){S.kind=+d.k;return all()}if(d.z){S.qbox=d.z==='1';all();return document.querySelector(`[data-z="${d.z}"]`).focus({preventScroll:true})}
+ if(d.f)tap(+d.f);else if(d.s)visit(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);scrollTo(0,0)}
  else if(b.id==='next')next();else if(b.id==='prev')prev();
  else if(b.id==='home'){U=[];stage()}
 
