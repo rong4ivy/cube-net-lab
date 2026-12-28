@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>展开图实验室</title>
+<meta name="claude:search" content="An interactive cube net trainer in Chinese, English and German for children and anyone who finds spatial reasoning hard. The learner first finds which face will be opposite the next one, then folds that one up, from left to right around a fixed floor with the lid last. Then they compare four quarter turns of the solid with the net. A rules page shows how straight, Z and L shapes reveal opposite faces, which nets fold and which common shapes do not, and what else to check for boxes: equal opposite faces and matching edges. All 11 cube nets, cubes or boxes, six colours or black-and-white symbols, on a violet comic-strip stage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1430);--ink:light-dark(#1d1233,#f4efff);--stage:light-dark(#c4b2ff,#7460c4);--soft:light-dark(#efe9ff,#33274f);--go:#ffd21f;--line:#1d1233}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,#steps b{font-weight:800;line-height:1.2;margin:0}
+h1{font-size:27px}h2{font-size:24px}p{margin:0}
+button{font:inherit;color:var(--ink);background:var(--soft);border:2px solid transparent;border-radius:12px;min-height:44px;padding:4px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
+button:focus-visible{outline:3px solid #2467ff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+header,#steps,#hint,#panel,#lib,#rules{padding-inline:max(20px,calc(50vw - 620px))}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:12px}.ttl{margin-right:auto}.ttl p{font-size:15px;line-height:1.4}
+.seg{display:flex;gap:6px}
+#steps{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+#steps button{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;line-height:1.2}#steps i{font:800 22px/1 system-ui,sans-serif}#steps b{font-size:17px}#steps button[aria-current=step]{background:var(--go);color:#1d1233;border-color:var(--ink)}
+#hint{padding-block:16px;font-size:19px;line-height:1.5}#hint b{background:var(--go);color:#1d1233;border-radius:8px;padding:2px 10px;margin-right:8px}
+#stage{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;padding:12px max(12px,calc(50vw - 640px));background:var(--stage);color:light-dark(#1d1233,#fff)}
+.pn{display:flex;flex-direction:column;border-radius:14px;padding:8px;background:light-dark(#ffffff52,#0000002e);border:3px solid transparent}
+.pn.on{border-color:var(--go)}.pn p{font-weight:600;text-align:center;line-height:1.35;min-height:1.35em}
+.vw{position:relative;height:clamp(230px,40vh,380px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#flat{height:clamp(230px,40vh,380px);display:grid;place-items:center;padding:10px}#flat svg{width:100%;height:100%}#flat g[data-f]{cursor:pointer}#flat g:focus-visible{outline:3px solid #2467ff}#stage.fold{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}#stage.fold .vw,#stage.fold #flat{height:clamp(260px,48vh,460px)}
+.scene{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.f{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.o,.i{position:absolute;inset:0;border:3px solid var(--line);border-radius:3px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid;place-items:center}
+.i{transform:rotateY(180deg)}.o svg,.i svg{width:58%;height:58%}.o svg{transform:scaleY(-1)}.i svg{transform:rotate(180deg)}.pn .sw svg{transform:none}.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sel .o,.mv .o,.mv .i{box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 9px #1d1233}
+.pair{position:absolute;left:6px;top:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1d1233;border:3px solid #1d1233;font-weight:800;font-size:22px;line-height:1}
+.dot{position:absolute;width:26px;height:26px;background:var(--go);border:3px solid #1d1233}
+.path{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pn .nt{font-weight:400;font-size:15px}
+#panel{padding-block:16px;display:grid;gap:14px}
+.nav{display:flex;flex-wrap:wrap;gap:10px}.nav button{min-width:120px}#next{background:var(--go);color:#1d1233;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.c{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 6px}
+.sw{width:28px;height:28px;border:2px solid var(--line);border-radius:6px;display:inline-grid;place-items:center;flex:none;outline:1px solid light-dark(transparent,#fff8)}.sw svg{width:22px;height:22px}
+.pn .sw{width:22px;height:22px}.pn .sw svg{width:17px;height:17px}
+#lib{padding-block:16px 40px}#nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+#nets button,#nets button[aria-pressed=true]{padding:10px;height:92px;background:var(--stage)}#nets button[aria-pressed=true]{border-width:4px}#nets svg{width:100%;height:100%}
+#rules{padding-block:4px 48px}#rules h2{margin-top:36px}#rules h2:first-child{margin-top:0}#rules h3{font-size:17px;line-height:1.5;margin:18px 0 8px}#rules h2+p{margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
+.card{margin:0;display:flex;flex-direction:column;border:0;border-radius:14px;padding:14px 12px;background:var(--stage);color:light-dark(#1d1233,#fff);text-align:center;line-height:1.4}
+.card svg{width:100%;height:112px}.card figcaption{margin-top:10px;font-weight:600}.card small{display:block;font-size:15px;font-weight:400}
+@media(max-width:680px){header,#steps,#hint,#panel,#lib,#rules{padding-inline:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:23px}#steps{gap:5px}#steps b{font-size:14px;hyphens:auto;overflow-wrap:anywhere}#steps button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px}#hint{font-size:17px}
+#stage{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr))}#stage.odd .net{grid-column:span 2}.vw,#flat{height:23vh;min-height:150px}#stage.fold{grid-template-columns:minmax(0,1fr)}#stage.fold .vw,#stage.fold #flat{height:27vh;min-height:170px}.nav button{flex:1;min-width:0}}
+</style></head><body>
+<header><div class="ttl"><h1 data-t="展开图实验室"></h1><p data-t="折一折、转一转、找规律，一站学会立方体和长方体"></p></div>
+<div class="seg" id="langs" role="group" data-a="语言"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button><button data-l="de" lang="de">Deutsch</button></div>
+<div class="seg" role="group" data-a="形状"><button id="cube" data-t="正方体"></button><button id="box" data-t="长方体"></button></div>
+<div class="seg" role="group" data-a="图案"><button id="col" data-t="六种颜色"></button><button id="bw" data-t="黑白图案"></button></div></header>
+<nav id="steps" data-a="步骤"></nav>
+<p id="hint"></p>
+<div id="stage"></div>
+<section id="rules" hidden></section>
+<section id="panel"><p id="msg" aria-live="polite"></p><div class="nav"><button id="prev" data-t="上一步"></button><button id="next"></button><button id="home" data-t="图转回原来的角度"></button></div><div id="more" class="chips"></div></section>
+<section id="lib"><h2 data-t="换一张展开图"></h2><div id="nets"></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+// words: Chinese text -> [English, German]; {a} marks a slot
+const TXT={"展开图实验室":["Cube Net Lab","Würfelnetz-Labor"],"折一折、转一转、找规律，一站学会立方体和长方体":["Fold, turn and learn the rules: cubes and boxes in one place","Falten, drehen, Regeln lernen: Würfel und Quader an einem Ort"],
+"正方体":["Cube","Würfel"],
+"长方体":["Box","Quader"],
+"六种颜色":["Colours","Farben"],
+"黑白图案":["Symbols","Symbole"],
+"形状":["Shape","Form"],
+"图案":["Pattern","Muster"],
+"步骤":["Steps","Schritte"],
+"语言":["Language","Sprache"],
+"上一步":["Back","Zurück"],
+"图转回原来的角度":["Reset the view","Ansicht zurücksetzen"],
+"换一张展开图":["Choose another net","Anderes Netz wählen"],
+"提示":["Hint","Tipp"],
+"平面图":["Net","Netz"],
+"展开图 {n}":["Net {n}","Netz {n}"],
+"盒底":["floor","Boden"],
+"白色":["white","Weiß"],
+"红色":["red","Rot"],
+"绿色":["green","Grün"],
+"蓝色":["blue","Blau"],
+"黑色":["black","Schwarz"],
+"黄色":["yellow","Gelb"],
+"圆形":["the circle","Kreis"],
+"三角":["the triangle","Dreieck"],
+"星星":["the star","Stern"],
+"爱心":["the heart","Herz"],
+"十字":["the cross","Kreuz"],
+"月亮":["the moon","Mond"],
+"盖好了":["Closed","Geschlossen"],
+"向上折好 {n} 个面":["Faces folded up: {n}","Hochgeklappte Flächen: {n}"],
+"平放，还没折":["Flat, not folded yet","Flach, noch nicht gefaltet"],
+"向右转 {n} 次":["Turned right: {n}×","Nach rechts gedreht: {n}×"],
+"开始":["Start","Start"],
+"找对立面，折一折":["Find opposites, fold","Gegenfläche finden, falten"],
+"转一转，检查":["Turn and check","Drehen und prüfen"],
+"看形状，找规律":["Shapes and rules","Formen und Regeln"],
+"盖上{a}，立方体折好了。":["The lid is closed: {a}. The cube is finished.","Der Deckel ist zu: {a}. Der Würfel ist fertig."],
+"盖上{a}，长方体折好了。":["The lid is closed: {a}. The box is finished.","Der Deckel ist zu: {a}. Der Quader ist fertig."],
+"最后，把{a}盖上。":["Last, close the lid: {a}.","Zum Schluss kommt der Deckel: {a}."],
+"把{a}也向上折，和{b}相对。":["Fold up {a} too, opposite {b}.","Klappe auch {a} hoch, gegenüber von {b}."],
+"找到了。现在把{a}向上折。":["Found it. Now fold up {a}.","Gefunden. Klappe jetzt {a} hoch."],
+"把{a}向上折，看它和谁相对。":["Fold up {a}. Which face is it opposite?","Klappe {a} hoch. Welche Fläche liegt gegenüber?"],
+"先找：{a}的对立面是谁？点平面图。找不到，就先折再看。":["Find first: which face will be opposite {a}? Tap it on the net. Can’t find it? Fold first, then look.","Erst suchen: Welche Fläche liegt gegenüber von {a}? Tippe sie im Netz an. Nicht gefunden? Erst falten, dann schauen."],
+"黑点是盒底，不动。从左到右，一个一个向上折，最后盖上盖子。":["The black dot is the floor. It stays still. Fold the faces up one by one, from left to right. The lid comes last.","Der schwarze Punkt ist der Boden. Er bleibt liegen. Klappe die Flächen einzeln hoch, von links nach rechts. Der Deckel kommt zuletzt."],
+"{a}和{b}正好相对，是对立面。":["{a} and {b} face each other. They are opposite faces.","{a} und {b} liegen sich gegenüber. Sie sind Gegenflächen."],
+"转一转":["Turn it","Drehen"],
+"盖上{a}":["Close the lid: {a}","Deckel zu: {a}"],
+"折{a}":["Fold up {a}","{a} hochklappen"],
+"{a}一直在最上面（黑点），立方体每次向右转 90°。":["{a} stays on top (black dot). The cube turns right by 90° each time.","{a} bleibt oben (schwarzer Punkt). Der Würfel dreht sich jedes Mal um 90° nach rechts."],
+"{a}一直在最上面（黑点），长方体每次向右转 90°。":["{a} stays on top (black dot). The box turns right by 90° each time.","{a} bleibt oben (schwarzer Punkt). Der Quader dreht sich jedes Mal um 90° nach rechts."],
+"转一圈看到四个邻居：{l}。唯一看不到的{b}在最下面，就是{a}的对立面。点平面图上别的面，可以换它在最上面。":["One full turn shows the four neighbours: {l}. The only face you never see is at the bottom: {b}. It is opposite {a}. Tap another face on the net to put it on top.","Eine ganze Drehung zeigt die vier Nachbarn: {l}. Nur eine Fläche siehst du nie, sie ist unten: {b}. Sie liegt gegenüber von {a}. Tippe im Netz auf eine andere Fläche, um sie nach oben zu legen."],
+"注意：这里的纸两面都有颜色。考试题通常只有外面有颜色，要往背面折，左右会和这里相反。":["Note: this paper is coloured on both sides. In tests, usually only the outside is coloured and you fold backwards, so left and right are swapped compared with here.","Achtung: Dieses Papier ist auf beiden Seiten farbig. In Tests ist meist nur die Außenseite farbig und man faltet nach hinten. Links und rechts sind dann vertauscht."],
+"对了！{a}和{b}是对立面。":["Right! {a} and {b} are opposite faces.","Richtig! {a} und {b} sind Gegenflächen."],
+"{b}会和{a}挨在一起，不是对立面。再找找。":["{b} will be next to {a}, not opposite. Try again.","{b} liegt neben {a}, nicht gegenüber. Such weiter."],
+"数字相同的两个面，是对立面。":["Two faces with the same number are opposite faces.","Zwei Flächen mit derselben Zahl sind Gegenflächen."],
+"怎么找对立面":["How to find opposite faces","So findest du Gegenflächen"],
+"一条线，隔一格":["In a line, one square between","In einer Reihe, ein Feld dazwischen"],
+"是对立面":["Opposite faces","Gegenflächen"],
+"Z 形的两头":["The two ends of a Z","Die zwei Enden eines Z"],
+"长的 Z 形，也一样":["A long Z works too","Ein langes Z geht auch"],
+"中间要是直的":["The middle must be straight","Die Mitte muss gerade sein"],
+"L 形的两头":["The two ends of an L","Die zwei Enden eines L"],
+"是邻居，不是对立面":["Neighbours, not opposite","Nachbarn, nicht gegenüber"],
+"这些可以折成":["These fold into a cube","Diese Netze gehen"],
+"每个面都正好有 1 个对立面。一共只有 11 种，转过来、翻过来都算同一种。点一个，看它怎么折。":["Every face has exactly 1 opposite face. There are only 11 of these nets, if you count turned and flipped ones as the same. Tap one to see it fold.","Jede Fläche hat genau 1 Gegenfläche. Es gibt nur 11 solche Netze; gedrehte und gespiegelte zählen als gleich. Tippe eins an und falte es."],
+"一排 4 个，两边各 1 个：都可以。伸出来的两个是对立面。":["4 in a row, 1 on each side: always works. The two that stick out are opposite.","4 in einer Reihe, auf jeder Seite 1: geht immer. Die zwei einzelnen liegen sich gegenüber."],
+"一排 3 个，一边接 2 个，另一边接 1 个":["3 in a row, 2 on one side, 1 on the other","3 in einer Reihe, 2 auf der einen Seite, 1 auf der anderen"],
+"阶梯形":["Stairs","Treppen"],
+"这些不可以":["These do not work","Diese gehen nicht"],
+"打 ✕ 的面有问题：不是重叠，就是挤在一起。":["The faces marked ✕ are the problem: they overlap or get in each other’s way.","Die Flächen mit ✕ sind das Problem: Sie überlappen oder blockieren sich."],
+"一排 5 个":["5 in a row","5 in einer Reihe"],
+"头和尾重叠":["First and last overlap","Anfang und Ende überlappen"],
+"田字形":["A 2 × 2 block","Ein 2 × 2-Block"],
+"4 个挤在一起，折不起来":["4 squares around one point cannot fold","4 Felder um einen Punkt lassen sich nicht falten"],
+"两个在同一边":["Two on the same side","Zwei auf derselben Seite"],
+"一排 4 个，要两边各 1 个":["With 4 in a row, you need 1 on each side","Bei 4 in einer Reihe muss auf jede Seite 1"],
+"凹字形":["A U shape","Eine U-Form"],
+"也是两个在同一边":["Also two on the same side","Auch zwei auf derselben Seite"],
+"大 L 形":["A big L","Ein großes L"],
+"转角的面有两个对立面":["The corner face has two opposites","Die Eckfläche hat zwei Gegenflächen"],
+"大 L 形，再多一格":["Another big L","Noch ein großes L"],
+"同样的问题":["Same problem","Dasselbe Problem"],
+"长方体，多查两点":["Boxes: check two more things","Quader: zwei Dinge mehr prüfen"],
+"先看形状，规律和立方体一样。形状对了，再查大小和边。":["Check the shape first, with the same rules as for a cube. Then check sizes and edges.","Prüfe zuerst die Form, mit denselben Regeln wie beim Würfel. Prüfe dann Größen und Kanten."],
+"第一点：对立面要一样大":["1. Opposite faces must be the same size","1. Gegenflächen müssen gleich groß sein"],
+"第二点：折起来会碰到的两条边，要一样长":["2. Edges that meet must be the same length","2. Kanten, die sich treffen, müssen gleich lang sein"],
+"可以":["Works","Geht"],
+"不可以":["Does not work","Geht nicht"],
+"每一对都一样大":["Each pair is the same size","Jedes Paar ist gleich groß"],
+"打 ✕ 的一对，一大一小":["The pair marked ✕: one big, one small","Das Paar mit ✕: eine groß, eine klein"],
+"两条绿边一样长，正好合上":["The green edges are equal and meet exactly","Die grünen Kanten sind gleich lang und passen genau"],
+"两条红边一长一短，合不上":["The red edges are not equal and do not meet","Die roten Kanten sind verschieden lang und passen nicht"],
+"这些可以折成长方体。点一个，看它怎么折。":["These fold into a box. Tap one to see it fold.","Diese ergeben einen Quader. Tippe eins an und falte es."],
+"两头是正方形":["Square ends","Quadratische Enden"],
+"4 个一样的长方形，加 2 个一样的正方形":["4 equal rectangles and 2 equal squares","4 gleiche Rechtecke und 2 gleiche Quadrate"],
+"边太长":["Edge too long","Kante zu lang"],
+"打 ✕ 的两个一样大，但是比旁边的边长":["The two marked ✕ match each other but are longer than the edges beside them","Die zwei mit ✕ sind gleich groß, aber länger als die Kanten daneben"],
+"方向错":["Wrong direction","Falsche Richtung"],
+"大小对，但要竖着接":["Right size, but it should be upright","Richtige Größe, müsste aber hochkant sein"],
+"会重叠，和立方体一样":["They overlap, as with a cube","Sie überlappen, wie beim Würfel"],
+"折展开图 {n}":["Fold net {n}","Netz {n} falten"],
+"折长方体展开图 {n}":["Fold box net {n}","Quadernetz {n} falten"]};
+const LANG={zh:'zh-CN',en:'en',de:'de'};
+const _=(k,v={})=>{const t=S.lang==='zh'?k:TXT[k]?.[S.lang==='en'?0:1]??k,x=t.replace(/\{(\w)\}/g,(m,c)=>v[c]);return/^\{|\. \{/.test(t)?x[0].toUpperCase()+x.slice(1):x};
+const pick=()=>{let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch{}l=(l||navigator.language||'en').slice(0,2).toLowerCase();return LANG[l]?l:'en'};
+function speak(){document.documentElement.lang=LANG[S.lang];document.title=_('展开图实验室');for(const e of document.querySelectorAll('[data-t]'))e.textContent=_(e.dataset.t);for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',_(e.dataset.a));for(const e of document.querySelectorAll('[data-l]'))e.setAttribute('aria-pressed',e.dataset.l===S.lang)}
+// ---------- geometry: q=[x,y,z,w], CSS axes (y down, z to viewer)
+const D={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]},CW=['U','R','D','L'];
+const H={R:[0,1,0,1],L:[0,1,0,-1],U:[1,0,0,1],D:[1,0,0,-1]};
+const qa=(x,y,z,deg)=>{const a=deg*Math.PI/360,s=Math.sin(a);return[x*s,y*s,z*s,Math.cos(a)]};
+const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qc=q=>[-q[0],-q[1],-q[2],q[3]];
+const rot=(q,v)=>qm(qm(q,[v[0],v[1],v[2],0]),qc(q)).slice(0,3);
+const mix=(a,b,k)=>{let d=a.reduce((s,v,i)=>s+v*b[i],0),g=d<0?-1:1;const r=a.map((v,i)=>v*(1-k)+b[i]*g*k),n=Math.hypot(...r);return r.map(v=>v/n)};
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const X=a=>qa(1,0,0,a),Y=a=>qa(0,1,0,a);
+const row=(i,j)=>[[0,1],[1,1],[2,1],[3,1],[i,0],[j,2]];
+const NETS=[row(2,2),row(3,3),row(0,1),row(0,2),row(0,3),row(1,2),
+ ...[1,2,3].map(j=>[[0,0],[1,0],[1,1],[2,1],[3,1],[j,2]]),
+ [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]]];
+// The paper lies face up and folds up, so its colours show on both sides. Inside, y runs the other way from the drawn net.
+for(const n of NETS){const h=Math.max(...n.map(c=>c[1]));n.forEach(c=>c[1]=h-c[1])}
+function build(cells,dim,fix){
+ const at=(x,y)=>cells.findIndex(c=>c[0]===x&&c[1]===y);
+ const nb=cells.map(([x,y])=>Object.fromEntries(CW.map(d=>[d,at(x+D[d][0],y+D[d][1])]).filter(e=>e[1]>=0)));
+ const tree=b=>{const F=cells.map(()=>null),o=[b];F[b]={p:-1,depth:0,s:dim,Q:[0,0,0,1]};
+  for(const f of o)for(const d in nb[f])if(!F[nb[f][d]]){const[w,h,e]=F[f].s;
+   F[nb[f][d]]={p:f,d,depth:F[f].depth+1,s:d==='L'||d==='R'?[e,h,w]:[w,e,h],Q:qm(F[f].Q,qa(...H[d].slice(0,3),90*H[d][3]))};o.push(nb[f][d])}
+  const key=v=>v.map(Math.round).join().replace(/-0/g,'0'),N=F.map(f=>key(rot(f.Q,[0,0,1])));
+  F.forEach((f,i)=>{f.opp=N.indexOf(key(rot(f.Q,[0,0,-1])));f.ring=CW.map(d=>N.indexOf(key(rot(f.Q,[...D[d],0]))));f.leaf=!F.some(g=>g.p===i)});
+  return{F,order:o,base:b,nb}};
+ const cand=cells.map((_,b)=>b).map(tree);
+ const sc=T=>Object.keys(nb[T.base]).length*2+(T.F[T.F[T.base].opp].leaf?20:0);
+ const T=fix!=null?tree(fix):cand.sort((a,b)=>sc(b)-sc(a))[0],F=T.F;
+ return T}
+function route(T,a,b){const up=f=>{const r=[f];while(T.F[f].p>=0)r.push(f=T.F[f].p);return r};
+ const A=up(a),B=up(b),m=A.find(f=>B.includes(f));return[...A.slice(0,A.indexOf(m)+1),...B.slice(0,B.indexOf(m)).reverse()]}
+function why(cells,p){const s=p.slice(1).map((f,i)=>[cells[f][0]-cells[p[i]][0],cells[f][1]-cells[p[i]][1]].join());
+ if(s.length===2&&s[0]===s[1])return'line';
+ const m=s.slice(1,-1);return m.length&&s[0]===s[s.length-1]&&m.every(x=>x===m[0]&&x!==s[0])?'z':'rest'}
+// ---------- looks
+const COL=[['白','#ffffff'],['红','#f0301f'],['绿','#17a34a'],['蓝','#1b7bff'],['黑','#16131c'],['黄','#ffd21f']];
+const st=(s)=>`<svg viewBox="0 0 24 24" fill="#111" aria-hidden="true">${s}</svg>`;
+const SYM=[['圆形',st('<circle cx="12" cy="12" r="9"/>')],['三角',st('<path d="M12 2 23 21H1z"/>')],['星星',st('<path d="m12 1 3.2 7.2 7.8.8-5.900 5.200 1.700 7.700L12 18l-6.800 3.900 1.700-7.700L1 9l7.800-.8z"/>')],['爱心',st('<path d="M12 22C4 16 1 12 1 8a5.700 5.700 0 0 1 11-2 5.700 5.700 0 0 1 11 2c0 4-3 8-11 14z"/>')],['十字',st('<path d="M8 1h8v7h7v8h-7v7H8v-7H1V8h7z"/>')],['月亮',st('<path d="M15 1a11 11 0 1 0 8 15A10 10 0 0 1 15 1z"/>')]];
+
+const I=[0,0,0,1];
+const S={lang:'zh',net:0,box:false,bw:false,step:1,found:[],n:0,anchor:0,k:0,msg:''};
+const nm=f=>_(S.bw?SYM[f][0]:COL[f][0]+'色'),list=a=>a.map(nm).join(S.lang==='zh'?'、':', ');
+const sw=f=>S.bw?`<span class="sw" style="background:#fff">${SYM[f][1]}</span>`:`<span class="sw" style="background:${COL[f][1]}"></span>`;
+const chip=f=>`<span class="c">${sw(f)}${nm(f)}</span>`,btn=(f,on)=>`<button class="c" data-f="${f}" aria-pressed="${!!on}">${sw(f)}${nm(f)}</button>`;
+let T,U=[],PN=[];
+// ---------- pose: hinges in `done` are folded, hinge `mv` is folded by `k`
+function pose(done=new Set(S.step===2?T.order:turn().slice(0,S.n)),mv=-1,k=0){const P=[];for(const f of T.order){const F=T.F[f];if(F.p<0){P[f]={Q:I,P:[0,0,0]};continue}
+ const A=P[F.p],a=T.F[F.p].s,d=D[F.d],h=H[F.d],Q=qm(A.Q,qa(h[0],h[1],h[2],90*h[3]*(f===mv?k:done.has(f)?1:0)));
+ P[f]={Q,P:add(add(A.P,rot(A.Q,[d[0]*a[0]/2,d[1]*a[1]/2,0])),rot(Q,[d[0]*F.s[0]/2,d[1]*F.s[1]/2,0]))}}return P}
+// ---------- reasoning
+const pairs=()=>T.F.map((f,i)=>[i,f.opp]).filter(p=>p[0]<p[1]);
+const isFound=f=>S.found.some(p=>p.includes(f)),open=()=>pairs().filter(p=>!isFound(p[0]));
+const UP=X(-90),lid=()=>T.F[T.base].opp;
+// folding order: walls next to the floor from left to right, then walls further out from left to right, the lid last
+const turn=()=>{const c=NETS[S.net];return T.order.filter(f=>f!==T.base).sort((a,b)=>(a===lid())-(b===lid())||T.F[a].depth-T.F[b].depth||c[a][0]-c[b][0]||c[b][1]-c[a][1])};
+const placed=f=>f===T.base||turn().slice(0,S.n).includes(f);
+const top4=(f,k)=>qm(X(-33),qm(Y(45+90*k),qm(X(90),qc(T.F[f].Q))));
+// ---------- pictures
+function face(f,o){const off=o.only&&!o.only.includes(f);if(off&&!o.ghost)return`<div class="f" data-f="${f}" style="display:none"></div>`;const[w,h]=T.F[f].s,bg=S.bw?'#fff':COL[f][1],i=o.pairs?S.found.findIndex(p=>p.includes(f)):-1;let b=i>=0?`<span class="pair">${i+1}</span>`:'';
+ const c=o.L>=0?T.L[o.L].corner.find(c=>c.f===f):null;if(c){const y=c.at[0]==='T'?'top':'bottom',x=c.at[1]==='L'?'left':'right';b+=`<span class="dot" style="${y}:-3px;${x}:-3px;border-${y==='top'?'bottom':'top'}-${x==='left'?'right':'left'}-radius:100%"></span>`}
+ return`<div class="f${o.mv===f?' mv':''}" data-f="${f}"${o.pairs?` role="button" tabindex="0" aria-label="${nm(f)}"`:''} style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px${off?';opacity:.16':o.dim?.includes(f)?';opacity:.38':''}"><div class="o" style="background:${bg}">${S.bw?SYM[f][1]:''}${b}</div><div class="i" style="background:${o.solid?bg:`color-mix(in srgb,${bg} 28%,#e9e1d3)`}">${o.solid&&S.bw?SYM[f][1]:''}</div></div>`}
+function build2(){ // PN: one entry per picture {cap,P,C,opts}
+ if(S.step===1){const q=turn(),f=q[S.n-1],P=pose(),met=S.n&&placed(T.F[f].opp);
+  return[{cap:S.n===5?_('盖好了'):S.n?_('向上折好 {n} 个面',{n:S.n}):_('平放，还没折'),P,all:[0,1,2,3,4,5].map(n=>pose(new Set(q.slice(0,n)))),C:UP,sh:[-.42,.42],o:{solid:1,dim:S.n<5?q.filter(f=>rot(qm(UP,P[f].Q),[0,0,1])[2]>.5):[]},ends:met?[f,T.F[f].opp]:null}]}
+ const r=T.F[S.anchor].ring;return[0,1,2,3].map(k=>({cap:(k?_('向右转 {n} 次',{n:k}):_('开始'))+`<br><span class="chips" style="justify-content:center;gap:4px">${sw(r[(3+k)%4])}${sw(r[(2+k)%4])}</span>`,P:pose(),C:top4(S.anchor,k),o:{}}))}
+function stage(){PN=build2();while(U.length<9)U.push(I);const net=1,n=PN.length+(net?1:0),st=$('stage');
+ st.style.setProperty('--n',n);st.className=S.step===1?'fold':n%2?'odd':'';
+ st.innerHTML=(net?'<div class="pn net"><p>'+_('平面图')+'</p><div id="flat"></div></div>':'')+PN.map((p,i)=>`<div class="pn${S.step===2&&i===S.k?' on':''}" data-p="${i}">${p.cap?`<p>${p.cap}</p>`:''}<div class="vw"><div class="scene">${T.F.map((_,f)=>face(f,p.o)).join('')}</div></div>${p.note?`<p class="nt chips" style="justify-content:center;gap:4px">${p.note}</p>`:''}</div>`).join('');
+ draw()}
+const back2back=(P,[a,b])=>{const x=rot(P[a].Q,[0,0,1]),y=rot(P[b].Q,[0,0,1]);return x.reduce((s,v,i)=>s+v*y[i],0)<-.99};
+function paint(PN,V,U){let k=1e9;
+ PN.forEach((p,n)=>{const C=qm(U[n],p.C),[sx,sy]=p.sh||[0,0],sk=p.sk=v=>[v[0]+v[2]*sx,v[1]+v[2]*sy,v[2]];let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];p.R=p.P.map((q,f)=>{const Q=qm(C,q.Q),c=rot(C,q.P),[w,h]=T.F[f].s;if(!p.o.only||p.o.ghost||p.o.only.includes(f))
+  for(const x of[-1,1])for(const y of[-1,1]){const v=sk(add(c,rot(Q,[x*w/2,y*h/2,0])));a=a.map((m,i)=>Math.min(m,v[i]));b=b.map((m,i)=>Math.max(m,v[i]))}return{Q,c,n:rot(Q,[0,0,1])}});
+  if(p.all)for(const Z of p.all)Z.forEach((q,f)=>{const Q=qm(C,q.Q),c=rot(C,q.P),[w,h]=T.F[f].s;for(const x of[-1,1])for(const y of[-1,1]){const v=sk(add(c,rot(Q,[x*w/2,y*h/2,0])));a=a.map((m,i)=>Math.min(m,v[i]));b=b.map((m,i)=>Math.max(m,v[i]))}});
+  p.m=a.map((v,i)=>(v+b[i])/2);p.Cc=C;p.k=Math.min(1.6,(V[n].clientWidth-16)/(b[0]-a[0]),(V[n].clientHeight-20)/(b[1]-a[1]));if(!p.own)k=Math.min(k,p.k);p.a=a;p.b=b});
+ const all=k;
+ PN.forEach((p,n)=>{const k=p.own?p.k:p.o.only?Math.min(p.k,all*1.7):all;const mat=(Q,c)=>{const e=[[1,0,0],[0,1,0],[0,0,1]].map(v=>p.sk(rot(Q,v)).map(x=>(x*k).toFixed(5)));return`matrix3d(${e.map(r=>r+',0').join()},${p.sk(c).map((v,i)=>((v-p.m[i])*k).toFixed(3)).join()},1)`};
+  p.R.forEach((r,f)=>V[n].querySelector(`[data-f="${f}"]`).style.transform=mat(r.Q,r.c));const l=V[n].querySelector('.path');if(l)l.style.transform=mat(p.Cc,rot(p.Cc,[0,0,1]));
+  if(p.ends){const W=V[n].clientWidth/2,Y0=V[n].clientHeight/2,[A,B]=p.ends.map(f=>p.sk(p.R[f].c)).map(c=>[W+(c[0]-p.m[0])*k,Y0+(c[1]-p.m[1])*k]),L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],
+    head=(q,s)=>`M${q[0]+s*u[0]*13-u[1]*9} ${q[1]+s*u[1]*13+u[0]*9}L${q[0]} ${q[1]}L${q[0]+s*u[0]*13+u[1]*9} ${q[1]+s*u[1]*13-u[0]*9}`,d=`M${A}L${B}`+head(A,1)+head(B,-1);
+   V[n].querySelector('.arrow')?.remove();V[n].insertAdjacentHTML('beforeend',`<svg class="arrow" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#1d1233" stroke-width="10"/><path d="${d}" stroke="#fff" stroke-width="5"/></svg>`)}})}
+function draw(){paint(PN,[...document.querySelectorAll('#stage .vw')],U);
+ $('home').hidden=U.every(u=>u===I);flat()}
+function flat(){const el=$('flat');if(!el)return;const P=pose(new Set()),see=S.step===2?new Set(PN[S.k].R.map((r,f)=>f).filter(f=>PN[S.k].R[f].n[2]>.12)):null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ const g=P.map((p,f)=>{const[w,h]=T.F[f].s,cx=p.P[0],cy=-p.P[1],x=cx-w/2,y=cy-h/2;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h);
+  const i=S.found.findIndex(q=>q.includes(f)),t=see?(f===S.anchor?'dot':''):f===T.base&&i<0?'dot':i>=0?i+1:'',bx=S.bw?x+w-24:cx,by=S.bw?y+24:cy,z=S.bw?24:t.length===2?36:30;
+  return`<g data-f="${f}" role="button" tabindex="0" aria-label="${nm(f)}${f===T.base?', '+_('盒底'):''}" opacity="${see&&!see.has(f)?.3:1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${S.bw?'#fff':COL[f][1]}" stroke="#1d1233" stroke-width="5"/>${S.step===1&&f===turn()[S.n]?`<rect x="${x+9}" y="${y+9}" width="${w-18}" height="${h-18}" fill="none" stroke="#1d1233" stroke-width="12"/><rect x="${x+9}" y="${y+9}" width="${w-18}" height="${h-18}" fill="none" stroke="#fff" stroke-width="6"/>`:''}${S.bw?`<g transform="translate(${cx-24} ${cy-24}) scale(2)">${SYM[f][1].replace(/<\/?svg[^>]*>/g,'')}</g>`:''}${t==='dot'?`<circle cx="${bx}" cy="${by}" r="${S.bw?9:13}" fill="#1d1233" stroke="#fff" stroke-width="5"/>`:t?`<circle cx="${bx}" cy="${by}" r="${z}" fill="#fff" stroke="#1d1233" stroke-width="4"/><text x="${bx}" y="${by+z*.33}" text-anchor="middle" font-size="${t.length===2?z*.78:z*1.2}" font-weight="700" fill="#1d1233">${t}</text>`:''}</g>`}).join('');
+ el.innerHTML=`<svg viewBox="${x0-5} ${y0-5} ${x1-x0+10} ${y1-y0+10}" role="img" aria-label="${_('平面图')}">${g}</svg>`}
+// ---------- words
+const NAMES=['找对立面，折一折','转一转，检查','看形状，找规律'];
+function words(){const s=S.step,box=S.box;let h='',m=S.msg,nx='';
+ if(s===1){const q=turn(),f=q[S.n-1],g=q[S.n],o=S.n?T.F[f].opp:-1,b=S.n<5?T.F[g].opp:-1;
+  if(S.n===5)h=_(box?'盖上{a}，长方体折好了。':'盖上{a}，立方体折好了。',{a:nm(f)});
+  else if(g===lid())h=_('最后，把{a}盖上。',{a:nm(g)});
+  else if(isFound(g))h=placed(b)?_('把{a}也向上折，和{b}相对。',{a:nm(g),b:nm(b)}):_('找到了。现在把{a}向上折。',{a:nm(g)});
+  else h=_(placed(b)?'把{a}向上折，看它和谁相对。':'先找：{a}的对立面是谁？点平面图。找不到，就先折再看。',{a:nm(g)});
+  if(!m)m=!S.n?_('黑点是盒底，不动。从左到右，一个一个向上折，最后盖上盖子。'):placed(o)?_('{a}和{b}正好相对，是对立面。',{a:nm(f),b:nm(o)}):'';
+  nx=S.n===5?_('转一转'):_(g===lid()?'盖上{a}':'折{a}',{a:nm(g)})}
+ if(s===2){const F=T.F[S.anchor],r=F.ring;
+  h=_(box?'{a}一直在最上面（黑点），长方体每次向右转 90°。':'{a}一直在最上面（黑点），立方体每次向右转 90°。',{a:nm(S.anchor)});
+  m=_('转一圈看到四个邻居：{l}。唯一看不到的{b}在最下面，就是{a}的对立面。点平面图上别的面，可以换它在最上面。',{l:list([2,3,0,1].map(i=>r[i])),a:nm(S.anchor),b:nm(F.opp)})+'<br>'+_('注意：这里的纸两面都有颜色。考试题通常只有外面有颜色，要往背面折，左右会和这里相反。');nx=_('换一张展开图')}
+ if(s===3)h=_('数字相同的两个面，是对立面。');
+ $('hint').innerHTML=`<b>${_('提示')}</b>`+h;$('msg').innerHTML=m;$('msg').hidden=!m;$('next').textContent=nx;$('prev').disabled=s===1&&!S.n;
+ $('steps').innerHTML=NAMES.map((n,i)=>`<button data-s="${i+1}" ${s===i+1?'aria-current="step"':''}><i>${i===2?'★':i+1}</i><b>${_(n)}</b></button>`).join('');
+ for(const[i,v]of[['cube',!S.box],['box',S.box],['col',!S.bw],['bw',S.bw]])$(i).setAttribute('aria-pressed',v)}
+function nets(){$('nets').innerHTML=NETS.map((n,i)=>{const w=Math.max(...n.map(c=>c[0]))+1,h=Math.max(...n.map(c=>c[1]))+1;
+ return`<button data-n="${i}" aria-pressed="${i===S.net}" aria-label="${_('展开图 {n}',{n:i+1})}"><svg viewBox="-.1 -.1 ${w+.2} ${h+.2}">${n.map((c,f)=>`<rect x="${c[0]}" y="${h-1-c[1]}" width="1" height="1" fill="${S.bw?'#fff':COL[f][1]}" stroke="#1d1233" stroke-width=".07"/>`).join('')}</svg></button>`}).join('')}
+// ---------- rules page: c = cells (y down), m = number on a cell, x = cells that end up on the same side of the cube
+const RULES=[
+ {c:[[0,0],[1,0],[2,0]],m:{0:1,2:1},t:'一条线，隔一格',d:'是对立面'},
+ {c:[[0,0],[1,0],[1,1],[2,1]],m:{0:1,3:1},t:'Z 形的两头',d:'是对立面'},
+ {c:[[0,0],[1,0],[1,1],[1,2],[2,2]],m:{0:1,4:1},t:'长的 Z 形，也一样',d:'中间要是直的'},
+ {c:[[0,0],[0,1],[1,1]],m:{0:1,2:2},t:'L 形的两头',d:'是邻居，不是对立面'}];
+const GOOD=[['一排 4 个，两边各 1 个：都可以。伸出来的两个是对立面。',[0,1,2,3,4,5]],['一排 3 个，一边接 2 个，另一边接 1 个',[6,7,8]],['阶梯形',[9,10]]];
+const BAD=[
+ {c:[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1]],x:[0,4],t:'一排 5 个',d:'头和尾重叠'},
+ {c:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1,2,3],t:'田字形',d:'4 个挤在一起，折不起来'},
+ {c:[[0,0],[3,0],[0,1],[1,1],[2,1],[3,1]],x:[0,1],t:'两个在同一边',d:'一排 4 个，要两边各 1 个'},
+ {c:[[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]],x:[0,1],t:'凹字形',d:'也是两个在同一边'},
+ {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[2,3]],x:[0,4],t:'大 L 形',d:'转角的面有两个对立面'},
+ {c:[[0,0],[0,1],[0,2],[1,2],[2,2],[1,3]],x:[0,4],t:'大 L 形，再多一格',d:'同样的问题'}];
+const TINT=['','#ffd21f','#7cc4ff','#ff9d8a'];
+function grid(n,m={},x=[],e){const w=Math.max(...n.map(c=>c[0]+(c[2]??1))),h=Math.max(...n.map(c=>c[1]+(c[3]??1))),W=Math.max(w,3),H=Math.max(h,3);
+ return`<svg viewBox="${(w-W)/2-.06} ${(h-H)/2-.06} ${W+.12} ${H+.12}" aria-hidden="true">${n.map((c,i)=>{const a=c[2]??1,b=c[3]??1,X=c[0]+a/2,Y=c[1]+b/2,t=m[i],bad=x.includes(i);
+  return`<rect x="${c[0]}" y="${c[1]}" width="${a}" height="${b}" fill="${bad?'#f0301f':t?TINT[t]:'#fff'}" stroke="#1d1233" stroke-width=".07"/>${bad?`<path d="M${X-.2} ${Y-.2}l.4 .4m0-.4l-.4 .4" stroke="#fff" stroke-width=".13" stroke-linecap="round"/>`:t?`<text x="${X}" y="${Y+.22}" text-anchor="middle" font-size=".62" font-weight="800" fill="#1d1233">${t}</text>`:''}`}).join('')}${e?e.slice(1).map(l=>`<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" stroke="${e[0]}" stroke-width=".2" stroke-linecap="round"/>`).join(''):''}</svg>`}
+const goodNet=i=>{const n=NETS[i],h=Math.max(...n.map(c=>c[1])),F=build(n,[100,100,100]).F,m={};let k=0;F.forEach((f,j)=>{if(!m[j])m[j]=m[f.opp]=++k});return{c:n.map(c=>[c[0],h-c[1]]),m}};
+const BOX=[[0,.75,1.5,1],[1.5,.75,.75,1],[2.25,.75,1.5,1],[3.75,.75,.75,1],[2.25,0,1.5,.75],[2.25,1.75,1.5,.75]],BM={0:1,2:1,1:2,3:2,4:3,5:3};
+// a net drawn with real box sizes; faces are placed next to the face they hang on
+function boxNet(i,dim=[1.5,1,.75]){const t=build(NETS[i],dim),P=[];for(const f of t.order){const F=t.F[f],[w,h]=F.s;if(F.p<0){P[f]=[0,0];continue}const a=t.F[F.p].s,d=D[F.d];P[f]=[P[F.p][0]+d[0]*(a[0]+w)/2,P[F.p][1]-d[1]*(a[1]+h)/2]}
+ const c=P.map((p,f)=>[p[0]-t.F[f].s[0]/2,p[1]-t.F[f].s[1]/2,t.F[f].s[0],t.F[f].s[1]]),x=Math.min(...c.map(r=>r[0])),y=Math.min(...c.map(r=>r[1]));return{c:c.map(r=>[r[0]-x,r[1]-y,r[2],r[3]]),m:goodNet(i).m}}
+const SIZE=[{c:BOX,m:BM,t:'可以',d:'每一对都一样大'},{c:[[.5,.75,1,1],...BOX.slice(1)],m:BM,x:[0,2],t:'不可以',d:'打 ✕ 的一对，一大一小'}];
+const EDGE=[{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,.45,1.5,.75]],e:['#0b8f3c',[1.5,.45,1.5,1.2],[1.5,1.2,2.25,1.2]],t:'可以',d:'两条绿边一样长，正好合上'},{c:[[0,1.2,1.5,1],[1.5,1.2,.75,1],[0,0,1.5,1.2]],e:['#f0301f',[1.5,0,1.5,1.2],[1.5,1.2,2.25,1.2]],t:'不可以',d:'两条红边一长一短，合不上'}];
+const BOXOK=[0,3,6,9,10];
+const PRISM={...boxNet(0,[.8,1.6,.8]),t:'两头是正方形',d:'4 个一样的长方形，加 2 个一样的正方形'};
+const BOXBAD=[
+ {c:[[0,1,1.5,1],[1.5,1,.75,1],[2.25,1,1.5,1],[3.75,1,.75,1],[2.25,0,1.5,1],[2.25,2,1.5,1]],x:[4,5],t:'边太长',d:'打 ✕ 的两个一样大，但是比旁边的边长'},
+ {c:[...BOX.slice(0,5),[3.75,1.75,1.5,.75]],x:[5],t:'方向错',d:'大小对，但要竖着接'},
+ {c:[...BOX.slice(0,4),[0,0,1.5,.75],[2.25,0,1.5,.75]],x:[4,5],t:'两个在同一边',d:'会重叠，和立方体一样'}];
+function rules(){const card=q=>`<figure class="card">${grid(q.c,q.m,q.x,q.e)}<figcaption>${_(q.t)}<small>${_(q.d)}</small></figcaption></figure>`,cards=a=>`<div class="cards">${a.map(card).join('')}</div>`;
+ $('rules').innerHTML=`<h2>${_('怎么找对立面')}</h2>${cards(RULES)}
+<h2>${_('这些可以折成')}</h2><p>${_('每个面都正好有 1 个对立面。一共只有 11 种，转过来、翻过来都算同一种。点一个，看它怎么折。')}</p>
+${GOOD.map(([t,a])=>`<h3>${_(t)}</h3><div class="cards">${a.map(i=>{const g=goodNet(i);return`<button class="card" data-n="${i}" aria-label="${_('折展开图 {n}',{n:i+1})}">${grid(g.c,g.m)}</button>`}).join('')}</div>`).join('')}
+<h2>${_('这些不可以')}</h2><p>${_('打 ✕ 的面有问题：不是重叠，就是挤在一起。')}</p>${cards(BAD)}
+<h2>${_('长方体，多查两点')}</h2><p>${_('先看形状，规律和立方体一样。形状对了，再查大小和边。')}</p>
+<h3>${_('第一点：对立面要一样大')}</h3>${cards(SIZE)}
+<h3>${_('第二点：折起来会碰到的两条边，要一样长')}</h3>${cards(EDGE)}
+<h3>${_('这些可以折成长方体。点一个，看它怎么折。')}</h3><div class="cards">${BOXOK.map(i=>{const g=boxNet(i);return`<button class="card" data-n="${i}" data-b="1" aria-label="${_('折长方体展开图 {n}',{n:i+1})}">${grid(g.c,g.m)}</button>`}).join('')}${card(PRISM)}</div>
+<h3>${_('这些不可以')}</h3>${cards(BOXBAD)}`}
+function all(){const R=S.step===3;speak();words();for(const i of['stage','panel','lib'])$(i).hidden=R;$('rules').hidden=!R;document.querySelectorAll('.seg:not(#langs)').forEach(e=>e.hidden=R);if(R)rules();else stage()}
+// ---------- actions
+const clear=()=>{S.msg='';U=[]};
+const mark=f=>{if(!isFound(f))S.found.push([f,T.F[f].opp])};
+function go(s){clear();S.step=s;S.k=0;if(s===3)return all();if(s===2){S.n=5;for(const f of turn())mark(f)}S.anchor=lid();all()}
+function load(n){S.net=n;T=build(NETS[n],S.box?[150,100,75]:[100,100,100]);S.found=[];S.n=0;S.step=1;S.k=0;clear();nets();all()}
+function tap(f){if(S.step===2){S.anchor=f;S.k=0;U=[];return all()}
+ const g=turn()[S.n];if(g==null||f===g||isFound(g)||placed(T.F[g].opp))return;
+ if(f===T.F[g].opp){mark(g);S.msg=_('对了！{a}和{b}是对立面。',{a:nm(g),b:nm(f)})}else S.msg=_('{b}会和{a}挨在一起，不是对立面。再找找。',{a:nm(g),b:nm(f)});all()}
+function next(){if(S.step===2)return load((S.net+1)%NETS.length);if(S.n===5)return go(2);clear();S.n++;const f=turn()[S.n-1];if(placed(T.F[f].opp))mark(f);all()}
+function prev(){clear();if(S.step===2)S.step=1;else{S.n--;S.found=S.found.filter(p=>p.some(f=>f!==T.base&&placed(f)))}all()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f)tap(+e.target.dataset.f)});
+document.addEventListener('click',e=>{const c=e.target.closest('#flat [data-f]');if(c)return tap(+c.dataset.f);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.l){S.lang=d.l;S.msg='';try{localStorage.setItem('lang',d.l)}catch{}nets();return all()}
+ if(d.f)tap(+d.f);else if(d.s)go(+d.s);else if(d.n){if($('rules').contains(b))S.box=!!d.b;load(+d.n);$('steps').scrollIntoView({block:'start'})}
+ else if(b.id==='next')next();else if(b.id==='prev')prev();
+ else if(b.id==='home'){U=[];stage()}
+
+ else if(b.id==='cube'||b.id==='box'){S.box=b.id==='box';load(S.net)}
+ else if(b.id==='col'||b.id==='bw'){S.bw=b.id==='bw';S.msg='';nets();all()}});
+let g=null;const sg=$('stage');
+sg.addEventListener('pointerdown',e=>{const p=e.target.closest('[data-p]');if(!p)return;g={n:+p.dataset.p,x:e.clientX,y:e.clientY,m:0,f:e.target.closest('.f')?.dataset.f};sg.setPointerCapture(e.pointerId)});
+sg.addEventListener('pointermove',e=>{if(!g)return;const x=e.clientX-g.x,y=e.clientY-g.y;g.m+=Math.abs(x)+Math.abs(y);g.x=e.clientX;g.y=e.clientY;if(g.m<=8)return;
+ const q=qm(Y(x*.5),X(-y*.5));if(S.step===2&&S.k!==g.n){S.k=g.n;document.querySelectorAll('#stage [data-p]').forEach((p,i)=>p.classList.toggle('on',i===S.k))}U=U.map((u,i)=>S.step===2&&i!==g.n?u:qm(q,u));draw()});
+sg.addEventListener('pointerup',()=>{if(g&&g.m<=8){if(S.step===2){S.k=g.n;stage()}else if(g.f!=null)tap(+g.f)}g=null});sg.addEventListener('pointercancel',()=>g=null);
+let lastW=0;const ro=new ResizeObserver(()=>{if(S.step!==3&&sg.clientWidth!==lastW){lastW=sg.clientWidth;draw()}});
+const start=d=>{const k=d.v9;S.lang=k?.lang||pick();if(k){S.box=k.box;S.bw=k.bw}load(k?k.net:S.net);if(k){Object.assign(S,k);all()}ro.observe(sg)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v9:{...S,msg:''}}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script></body></html>
