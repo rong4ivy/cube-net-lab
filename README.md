@@ -1,4 +1,6 @@
-# 空间推理：展开与折叠 · Spatial reasoning: folding nets · Räumliches Denken: Netze falten
+# 空间推理：展开与折叠
+# Spatial reasoning: folding nets 
+# Räumliches Denken: Netze falten
 
 **https://rong4ivy.github.io/cube-net-lab/**
 
